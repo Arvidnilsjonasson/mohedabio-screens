@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skärm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Limelight&display=swap" rel="stylesheet">
+<style>
+  :root { --gold:#f2c14e; --gold2:#b8862b; --velvet:#7a1424; --velvet-d:#3d0710; --cream:#f7ecd4; --brown:#2a1810; --red:#9c1c2e; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:100%; height:100%; background:#000; overflow:hidden; cursor:none; }
+  body { font-family:'Inter',system-ui,sans-serif; color:var(--cream); }
+  #stage { position:fixed; top:50%; left:50%; overflow:hidden; background:var(--velvet-d); }
+  .slide { position:absolute; inset:0; opacity:0; transition:opacity 1.2s ease; pointer-events:none; overflow:hidden; display:flex; flex-direction:column; align-items:center; }
+  .slide.active { opacity:1; }
+  .display { font-family:'Bebas Neue', Impact, sans-serif; letter-spacing:.02em; }
+
+  /* ---------- Gemensamt: ridå, kappa, marquee ---------- */
+  .curtain { position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(120% 60% at 50% 0%, rgba(255,200,120,.22), transparent 60%),
+      radial-gradient(140% 100% at 50% 50%, transparent 55%, rgba(0,0,0,.65) 100%),
+      repeating-linear-gradient(90deg, #4a0912 0, #86182a calc(var(--u)*3.2), #4a0912 calc(var(--u)*6.4)); }
+  .valance { position:absolute; top:0; left:0; right:0; height:calc(var(--u)*7); z-index:2;
+    background:radial-gradient(ellipse calc(var(--u)*6.2) calc(var(--u)*6.6) at 50% 0, #9a1c30 97%, transparent 100%) 0 0/calc(var(--u)*12.4) 100% repeat-x;
+    filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*.8) rgba(0,0,0,.6)); }
+  .valance::before { content:''; position:absolute; top:0; left:0; right:0; height:calc(var(--u)*1.4); background:linear-gradient(var(--gold), var(--gold2)); }
+  .marquee { position:relative; z-index:3; margin-top:calc(var(--u)*9); width:calc(var(--u)*88); padding:calc(var(--u)*4.2) calc(var(--u)*3) calc(var(--u)*3.4); text-align:center;
+    background:linear-gradient(#5a0c19, #3a0711); border:calc(var(--u)*.7) solid var(--gold); border-radius:calc(var(--u)*1.2);
+    box-shadow:0 0 0 calc(var(--u)*.35) var(--gold2), 0 calc(var(--u)*1.5) calc(var(--u)*4) rgba(0,0,0,.7), inset 0 0 calc(var(--u)*4) rgba(0,0,0,.6); }
+  .marquee .small { font-size:calc(var(--u)*2.3); letter-spacing:.5em; text-transform:uppercase; color:var(--gold); font-weight:600; }
+  .marquee .name { font-family:'Limelight','Bebas Neue',serif; font-size:calc(var(--u)*9.5); line-height:1.05; color:#fff3c9; margin-top:calc(var(--u)*.6);
+    text-shadow:0 0 calc(var(--u)*1) rgba(255,210,110,.9), 0 0 calc(var(--u)*3.5) rgba(255,170,60,.6); }
+  .bulbs { position:absolute; left:calc(var(--u)*1.6); right:calc(var(--u)*1.6); height:calc(var(--u)*1.6); }
+  .bulbs.t { top:calc(var(--u)*1); } .bulbs.b { bottom:calc(var(--u)*1); }
+  .bulbs i { position:absolute; inset:0; background:radial-gradient(circle, #fffbe0 0 22%, #ffd166 38%, rgba(255,190,70,.0) 72%) 0 50%/calc(var(--u)*3.2) 100% repeat-x; animation:chase 1.4s steps(1) infinite; }
+  .bulbs i + i { background-position:calc(var(--u)*1.6) 50%; animation-delay:.7s; }
+  .bulbs i { opacity:1; } 
+  @keyframes chase { 0%{opacity:1} 50%{opacity:.18} 100%{opacity:1} }
+
+  /* ---------- Affisch ---------- */
+  .poster .art { position:relative; z-index:2; flex:1; min-height:0; width:100%; padding:calc(var(--u)*5) calc(var(--u)*8) calc(var(--u)*3); display:flex; align-items:center; justify-content:center; }
+  .frame { display:contents; }
+  .frame img { max-width:100%; max-height:100%; object-fit:contain; display:block; min-height:0; border:calc(var(--u)*1.1) solid var(--gold); outline:calc(var(--u)*.35) solid var(--gold2); border-radius:calc(var(--u)*.6);
+    box-shadow:0 calc(var(--u)*2) calc(var(--u)*6) rgba(0,0,0,.75), 0 0 calc(var(--u)*8) rgba(255,190,80,.25); background:#1a0a05; }
+  .noart { background:var(--velvet-d); padding:calc(var(--u)*6); font-size:calc(var(--u)*15); text-align:center; line-height:.95; color:var(--gold); border:calc(var(--u)*.4) solid #1a0a05; }
+  .ticket { position:relative; z-index:3; width:calc(var(--u)*88); margin-bottom:calc(var(--u)*6); display:flex; background:var(--cream); color:var(--brown);
+    -webkit-mask:radial-gradient(circle at 0 50%, #0000 calc(var(--u)*2), #000 calc(var(--u)*2.1)) left/51% 100% no-repeat, radial-gradient(circle at 100% 50%, #0000 calc(var(--u)*2), #000 calc(var(--u)*2.1)) right/51% 100% no-repeat;
+            mask:radial-gradient(circle at 0 50%, #0000 calc(var(--u)*2), #000 calc(var(--u)*2.1)) left/51% 100% no-repeat, radial-gradient(circle at 100% 50%, #0000 calc(var(--u)*2), #000 calc(var(--u)*2.1)) right/51% 100% no-repeat;
+    filter:drop-shadow(0 calc(var(--u)*1) calc(var(--u)*2) rgba(0,0,0,.6)); }
+  .ticket .main { flex:1; min-width:0; padding:calc(var(--u)*3.4) calc(var(--u)*4) calc(var(--u)*3.6) calc(var(--u)*5); }
+  .ticket .stub { flex:none; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:calc(var(--u)*2) calc(var(--u)*4) calc(var(--u)*2) calc(var(--u)*4); border-left:calc(var(--u)*.5) dashed rgba(42,24,16,.45); min-width:calc(var(--u)*24); }
+  .badge { display:inline-block; font-weight:700; font-size:calc(var(--u)*2.1); letter-spacing:.3em; text-transform:uppercase; color:var(--cream); background:var(--red); padding:calc(var(--u)*.5) calc(var(--u)*1.5); border-radius:calc(var(--u)*.4); margin-bottom:calc(var(--u)*1.2); }
+  .ticket h1 { font-size:calc(var(--u)*10.5); line-height:.95; font-weight:400; color:var(--brown); }
+  .ticket .sub { margin-top:calc(var(--u)*1.2); font-size:calc(var(--u)*3.2); font-weight:600; color:rgba(42,24,16,.72); }
+  .stub .lbl { font-size:calc(var(--u)*2); letter-spacing:.3em; text-transform:uppercase; font-weight:700; color:rgba(42,24,16,.6); }
+  .stub .price { font-size:calc(var(--u)*11); line-height:1; color:var(--red); margin-top:calc(var(--u)*.8); white-space:nowrap; }
+
+  /* ---------- Prislista ---------- */
+  .plist .marquee { margin-top:calc(var(--u)*9); }
+  .menu { position:relative; z-index:3; flex:1; min-height:0; width:calc(var(--u)*88); margin:calc(var(--u)*4) 0 calc(var(--u)*5); padding:calc(var(--u)*3); display:flex; flex-direction:column;
+    background:radial-gradient(120% 90% at 50% 0%, #fbf3df, #efe0bd); color:var(--brown); border-radius:calc(var(--u)*1);
+    box-shadow:0 calc(var(--u)*1.5) calc(var(--u)*4) rgba(0,0,0,.7), 0 0 0 calc(var(--u)*.5) var(--gold2); }
+  .menu::before { content:''; position:absolute; inset:calc(var(--u)*1.2); border:calc(var(--u)*.35) solid var(--red); border-radius:calc(var(--u)*.5); pointer-events:none; }
+  .plbody { position:relative; flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; justify-content:center; padding:0 calc(var(--u)*3); }
+  .plbody .inner { --k:1; }
+  .sec { margin-top:calc(var(--u)*var(--k)*3.6); }
+  .sec:first-child { margin-top:0; }
+  .sec h2 { display:flex; align-items:center; gap:calc(var(--u)*var(--k)*1.6); font-size:calc(var(--u)*var(--k)*6.6); font-weight:400; color:var(--red); letter-spacing:.08em; margin-bottom:calc(var(--u)*var(--k)*.6); }
+  .sec h2::after { content:''; flex:1; height:calc(var(--u)*var(--k)*.35); background:linear-gradient(90deg,var(--red),transparent); }
+  .sec h2::before { content:'★'; font-size:.55em; color:var(--gold2); }
+  .row { display:flex; align-items:baseline; gap:calc(var(--u)*var(--k)*1.2); padding:calc(var(--u)*var(--k)*.8) 0; }
+  .row .nm { font-size:calc(var(--u)*var(--k)*4.2); font-weight:600; }
+  .row .note { font-size:calc(var(--u)*var(--k)*2.5); color:rgba(42,24,16,.6); display:block; font-weight:500; margin-top:calc(var(--u)*var(--k)*.2); }
+  .row .dots { flex:1; border-bottom:calc(var(--u)*var(--k)*.4) dotted rgba(42,24,16,.45); transform:translateY(calc(var(--u)*var(--k)*-.8)); min-width:calc(var(--u)*3); }
+  .row .pr { font-size:calc(var(--u)*var(--k)*4.8); font-weight:800; color:var(--red); white-space:nowrap; }
+
+  /* ---------- Vänteläge ---------- */
+  .idle { justify-content:center; text-align:center; }
+  .idle .marquee { margin-top:0; }
+  .idle .marquee .name { font-size:calc(var(--u)*12); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const num = location.pathname.replace(/\/+$/, '').split('/').pop();
+const stage = document.getElementById('stage');
+const PREVIEW = location.search.includes('preview');
+const rotOf = (sc) => (PREVIEW ? 0 : Number(sc.rotation) || 0);
+let state = null, sig = '', idx = 0, timer = null, slides = [];
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function load() {
+  try {
+    const r = await fetch('/api/state', { cache: 'no-store' });
+    state = await r.json();
+    apply();
+  } catch (e) { /* servern onåbar – behåll det som visas */ }
+}
+
+function layout(rot) {
+  const vw = innerWidth, vh = innerHeight;
+  const sideways = rot === 90 || rot === 270;
+  const W = sideways ? vh : vw, H = sideways ? vw : vh;
+  stage.style.width = W + 'px';
+  stage.style.height = H + 'px';
+  stage.style.transform = `translate(-50%,-50%) rotate(${rot}deg)`;
+  stage.style.setProperty('--u', W / 100 + 'px');
+}
+
+const BULBS = '<div class="bulbs t"><i></i><i></i></div><div class="bulbs b"><i></i><i></i></div>';
+const BASE = '<div class="curtain"></div><div class="valance"></div>';
+
+function posterHTML(it, cinema) {
+  const img = it.poster ? `/uploads/${esc(it.poster)}` : '';
+  const kind = it.type === 'event' ? 'Event' : 'Film';
+  return `<div class="slide poster">${BASE}
+    <div class="marquee">${BULBS}<div class="small">${it.type === 'event' ? 'Special' : 'Nu på bio'}</div><div class="name">${esc(cinema)}</div></div>
+    <div class="art">${img ? `<div class="frame"><img src="${img}" alt=""></div>` : `<div class="noart display">${esc(it.title)}</div>`}</div>
+    <div class="ticket">
+      <div class="main"><span class="badge">${kind}</span><h1 class="display">${esc(it.title)}</h1>${it.subtitle ? `<div class="sub">${esc(it.subtitle)}</div>` : ''}</div>
+      ${it.price ? `<div class="stub"><div class="lbl">Biljett</div><div class="price display">${esc(it.price)}</div></div>` : ''}
+    </div></div>`;
+}
+
+function listHTML(pl, cinema) {
+  const secs = (pl.sections || []).map((s) => `<div class="sec">
+      ${s.title ? `<h2 class="display">${esc(s.title)}</h2>` : ''}
+      ${(s.rows || []).filter((r) => r.name || r.price).map((r) => `<div class="row"><div class="nm">${esc(r.name)}${r.note ? `<span class="note">${esc(r.note)}</span>` : ''}</div><div class="dots"></div><div class="pr">${esc(r.price)}</div></div>`).join('')}
+    </div>`).join('');
+  return `<div class="slide plist">${BASE}
+    <div class="marquee">${BULBS}<div class="small">${esc(cinema)}</div><div class="name">${esc(pl.name)}</div></div>
+    <div class="menu"><div class="plbody"><div class="inner">${secs}</div></div></div></div>`;
+}
+
+function fit() {
+  stage.querySelectorAll('.plbody').forEach((b) => {
+    const inner = b.querySelector('.inner');
+    let k = 1.8; inner.style.setProperty('--k', k);
+    while (inner.scrollHeight > b.clientHeight && k > 0.3) { k -= 0.03; inner.style.setProperty('--k', k.toFixed(2)); }
+  });
+}
+
+function show(i) {
+  slides.forEach((s, n) => s.classList.toggle('active', n === i));
+}
+
+function apply() {
+  const sc = state.screens?.[num];
+  if (!sc) { stage.innerHTML = '<div class="slide idle active"><div class="marquee"><div class="name">Okänd skärm</div></div></div>'; return; }
+  const entries = (sc.playlist || []).map((p) => p.kind === 'item'
+    ? { k: 'item', d: state.items.find((x) => x.id === p.id) }
+    : { k: 'list', d: state.pricelists.find((x) => x.id === p.id) }).filter((e) => e.d);
+  const s = JSON.stringify([entries, sc.rotation, sc.interval, state.settings]);
+  if (s === sig) return;
+  sig = s;
+
+  const cinema = state.settings?.cinema || '';
+  layout(rotOf(sc));
+  stage.innerHTML = entries.length
+    ? entries.map((e) => (e.k === 'item' ? posterHTML(e.d, cinema) : listHTML(e.d, cinema))).join('')
+    : `<div class="slide idle">${BASE}<div class="marquee">${BULBS}<div class="small">Välkommen till</div><div class="name">${esc(cinema || 'Bion')}</div></div></div>`;
+  slides = [...stage.querySelectorAll('.slide')];
+  fit();
+  idx = Math.min(idx, slides.length - 1);
+  show(idx);
+  clearInterval(timer);
+  if (slides.length > 1) {
+    const ms = Math.max(3, Number(sc.interval) || 12) * 1000;
+    timer = setInterval(() => { idx = (idx + 1) % slides.length; show(idx); }, ms);
+  }
+  // väntar in typsnitt så att prislistan passas in korrekt
+  document.fonts?.ready.then(fit);
+}
+
+addEventListener('resize', () => { const sc = state?.screens?.[num]; if (sc) { layout(rotOf(sc)); fit(); } });
+
+// Live-uppdatering + reservlösning med omladdning varje minut
+load();
+const es = new EventSource('/events');
+es.onmessage = () => load();
+setInterval(load, 60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+{
+  "rev": 32,
+  "settings": {
+    "cinema": "Moheda Bio"
+  },
+  "items": [
+    {
+      "id": "yvb78w54",
+      "type": "film",
+      "title": "The Angry Birds Movie 3",
+      "subtitle": "",
+      "price": "85",
+      "poster": "61e2667eb8c9dbbb.jpg"
+    }
+  ],
+  "pricelists": [
+    {
+      "id": "p1",
+      "name": "Kiosken",
+      "sections": [
+        {
+          "title": "Popcorn",
+          "rows": [
+            {
+              "name": "Liten",
+              "price": "45 kr",
+              "note": "Inkl 33cl Dricka"
+            },
+            {
+              "name": "Mellan",
+              "price": "65 kr",
+              "note": "Inkl. 33cl Dricka"
+            },
+            {
+              "name": "Stor",
+              "price": "85 kr",
+              "note": "Inkl 33cl Dricka"
+            }
+          ]
+        },
+        {
+          "title": "Dryck",
+          "rows": [
+            {
+              "name": "Läsk 33 cl",
+              "price": "35 kr"
+            },
+            {
+              "name": "Ahlgrens Bilar",
+              "price": "25 kr"
+            },
+            {
+              "name": "Gott o Blandat",
+              "price": "25 kr",
+              "note": ""
+            },
+            {
+              "name": "",
+              "price": "",
+              "note": ""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "screens": {
+    "1": {
+      "name": "Skärm 1",
+      "rotation": 90,
+      "interval": 6,
+      "playlist": [
+        {
+          "kind": "item",
+          "id": "yvb78w54"
+        }
+      ]
+    },
+    "2": {
+      "name": "Skärm 2",
+      "rotation": 90,
+      "interval": 6,
+      "playlist": [
+        {
+          "kind": "list",
+          "id": "p1"
+        }
+      ]
+    }
+  }
+}
