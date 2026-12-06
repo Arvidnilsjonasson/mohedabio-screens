@@ -33,10 +33,13 @@
   .clear.arm { background:#a3201f; border-color:#ff9c8a; }
   #clock { font-size:2.1rem; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; flex:none; min-width:5.2rem; text-align:right; }
 
-  #modebar { display:flex; flex-wrap:wrap; margin-bottom:.7rem; }
-  #modebar button { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:0 .5rem; margin-bottom:.4rem; min-height:3rem; border-radius:.8rem; background:rgba(243,236,224,.08); font-weight:700; font-size:1.05rem; color:var(--muted); }
+  #modehead { position:sticky; top:-1rem; z-index:5; margin:-1rem -1rem .8rem; padding:.7rem 1rem .1rem; background:#14100e; border-bottom:.1rem solid #332a25; }
+  #modelabel { font-size:.85rem; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:.4rem; }
+  #modebar { display:flex; flex-wrap:wrap; }
+  #modebar button { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:0 .6rem; margin-bottom:.6rem; min-height:3.2rem; border-radius:.8rem; background:transparent; border:.15rem solid rgba(243,236,224,.25); font-weight:700; font-size:1.1rem; color:var(--muted); }
   #modebar button + button { margin-left:.5rem; }
-  #modebar button.on { background:#f0cf86; color:#22150a; }
+  #modebar button.on { background:#f0cf86; border-color:#f0cf86; color:#22150a; }
+  main.locked .grid, main.locked h2 { opacity:.45; }
   #note { background:#3a2c10; color:#f0cf86; border-radius:.7rem; padding:.7rem .9rem; margin-bottom:.7rem; font-size:1rem; line-height:1.3; }
   #body { flex:1; min-height:0; display:flex; }
   #body > main { flex:1; min-width:0; }
@@ -84,6 +87,40 @@
   .pad .ok { background:var(--gold); color:#22150a; font-size:1.3rem; font-weight:800; }
   @media (orientation:portrait) { #login { flex-direction:column; } #login .left { margin:0 0 1.2rem; } }
 
+  /* ===== Surfplatta (t.ex. iPad): luftigt och stort ===== */
+  @media (min-width:661px) and (min-height:421px) {
+    html { font-size:15px; }
+    @media (min-width:1100px) { html { font-size:16px; } }
+    body { padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right); }
+    header { padding:calc(.9rem + env(safe-area-inset-top)) 1.6rem .9rem; }
+    header > * + * { margin-left:.9rem; }
+    header .logo { display:none; }
+    .seg { max-width:none; }
+    .seg button { min-height:3.6rem; border-radius:.9rem; font-size:1.15rem; }
+    .seg button + button { margin-left:.7rem; }
+    .clear { min-height:3.6rem; padding:0 1.3rem; border-radius:.9rem; font-size:1rem; }
+    #clock { font-size:1.9rem; min-width:5rem; margin-left:1.2rem; }
+    main { padding:0 2rem 3rem; }
+    #modehead { top:0; margin:0 -2rem 1.6rem; padding:1rem 2rem; display:flex; align-items:center; }
+    #modelabel { flex:none; width:9rem; font-size:.9rem; line-height:1.3; margin:0 1.4rem 0 0; }
+    #modebar { flex:1; }
+    #modebar button { min-height:3.6rem; border-radius:1rem; font-size:1.2rem; margin-bottom:0; }
+    #modebar button + button { margin-left:1rem; }
+    #note { padding:1.1rem 1.4rem; margin-bottom:1.6rem; font-size:1.1rem; border-radius:1rem; }
+    h2 { font-size:1rem; margin:2.2rem 0 1.2rem; letter-spacing:.3em; }
+    .grid { grid-template-columns:repeat(auto-fill, minmax(13rem, 1fr)); grid-gap:1.5rem; margin-bottom:1rem; }
+    .tile { border-radius:1.2rem; }
+    .tile .ring { border-radius:1.2rem; border-width:.25rem; }
+    .tile .info { padding:1rem 1.1rem 1.1rem; }
+    .tile .t { font-size:1.3rem; }
+    .tile .p { font-size:1.15rem; margin-top:.3rem; }
+    .tile .glyph { top:4.2rem; left:1.2rem; font-size:3.8rem; }
+    .chips { top:.9rem; right:.9rem; }
+    .chip { width:2.6rem; height:2.6rem; line-height:2.6rem; font-size:1.15rem; margin-left:.5rem; }
+    .check { top:.9rem; left:.9rem; width:2.6rem; height:2.6rem; line-height:2.6rem; font-size:1.4rem; }
+    #toast { bottom:2rem; font-size:1.2rem; padding:1rem 1.8rem; }
+  }
+
   /* ===== Kompakt läge: små skärmar (t.ex. 3,5" 480x320, ofta resistiv touch) ===== */
   @media (max-width:660px), (max-height:420px) {
     html { font-size:clamp(13px, 2.9vw, 17px); }
@@ -98,7 +135,9 @@
     #clock { font-size:1.35rem; min-width:3.6rem; }
 
     main { padding:.5rem .5rem 1rem; }
-    #modebar { margin-bottom:.2rem; } #modebar button { min-height:2.6rem; font-size:.95rem; border-radius:.5rem; }
+    #modehead { top:-.5rem; margin:-.5rem -.5rem .4rem; padding:.35rem .5rem 0; }
+    #modelabel { font-size:.7rem; margin-bottom:.25rem; }
+    #modebar button { min-height:2.5rem; font-size:.95rem; border-radius:.5rem; margin-bottom:.35rem; border-width:.12rem; }
     #modebar button + button { margin-left:.3rem; }
     #note { font-size:.85rem; padding:.45rem .6rem; margin-bottom:.4rem; }
     h2 { font-size:.8rem; letter-spacing:.2em; margin:.1rem 0 .4rem; }
@@ -212,7 +251,7 @@ function build() {
     return '<div class="tile list" role="button" data-k="slide" data-id="' + esc(sl.id) + '"><div class="glyph">▤</div><div class="shade"></div>' + chips +
       '<div class="info"><div class="t">' + esc(sl.title || sl.text || 'Bild') + '</div><div class="p">' + (sl.type === 'photo' ? 'Bild med text' : 'Filmbild') + '</div></div></div>';
   }).join('');
-  var modes = '<div id="modebar"><button data-m="manual">Min spellista</button>' + (S.schedules || []).map(function (x) { return '<button data-m="sched:' + esc(x.id) + '">' + esc(x.name || 'Schema') + '</button>'; }).join('') + '</div><div id="note" hidden></div>';
+  var modes = '<div id="modehead"><div id="modelabel"></div><div id="modebar"><button data-m="manual" data-name="Välj själv">Välj själv</button>' + (S.schedules || []).map(function (x) { return '<button data-m="sched:' + esc(x.id) + '" data-name="Schema: ' + esc(x.name || 'Schema') + '">Schema: ' + esc(x.name || 'Schema') + '</button>'; }).join('') + '</div></div><div id="note" hidden></div>';
   $('#main').innerHTML = modes + (items ? '<h2>Afficher &amp; event</h2><div class="grid">' + items + '</div>' : '') +
     (slides ? '<h2>Egna bilder</h2><div class="grid">' + slides + '</div>' : '') +
     (lists ? '<h2>Prislistor</h2><div class="grid">' + lists + '</div>' : '') +
@@ -226,10 +265,13 @@ function update() {
     if (b.dataset.t !== 'both') b.textContent = screenName(b.dataset.t);
   });
   var sch = tg.filter(function (n) { return bySchedule(S, n); }), note = $('#note');
-  if (note) { note.hidden = !sch.length; note.textContent = sch.map(screenName).join(' och ') + ' följer schemat. Byt till “Min spellista” för att välja själv.'; }
+  if (note) { note.hidden = !sch.length; note.textContent = 'Listan nedan visar vad schemat visar just nu. Tryck “Välj själv” för att ändra själv.'; }
+  var lbl = $('#modelabel'); if (lbl) lbl.textContent = (target === 'both' ? 'Båda skärmarna visar' : screenName(target) + ' visar');
   Array.prototype.forEach.call(document.querySelectorAll('#modebar button'), function (b) {
-    b.classList.toggle('on', tg.every(function (n) { return modeKey(S, n) === b.dataset.m; }));
+    var on = tg.every(function (n) { return modeKey(S, n) === b.dataset.m; });
+    b.classList.toggle('on', on); b.textContent = (on ? '✓ ' : '') + b.dataset.name;
   });
+  $('#main').classList.toggle('locked', sch.length === tg.length);
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (t) {
     var k = t.dataset.k, id = t.dataset.id;
     t.classList.toggle('on', tg.every(function (n) { return has(S, n, k, id); }));
@@ -256,7 +298,7 @@ function apply(st, tg, kind, id, add) {
 var busy = Promise.resolve();
 function toggle(kind, id) {
   var tg = targets().filter(function (n) { return !bySchedule(S, n); });
-  if (!tg.length) { toast('Skärmen följer schemat – byt till “Min spellista” för att ändra', true); return; }
+  if (!tg.length) { toast('Skärmen följer schemat – tryck “Välj själv” för att ändra', true); return; }
   var tg0 = tg, add = !tg.every(function (n) { return has(S, n, kind, id); });
   apply(S, tg, kind, id, add); update();                       // direkt respons på skärmen
   var names = tg.map(screenName).join(' och ');
@@ -293,7 +335,7 @@ $('#clear').addEventListener('click', function () {
   if (!c.classList.contains('arm')) { c.classList.add('arm'); c.textContent = 'Tryck igen för att rensa'; armTimer = setTimeout(disarm, 3500); return; }
   disarm();
   var tg = targets().filter(function (n) { return !bySchedule(S, n); });
-  if (!tg.length) { toast('Skärmen följer schemat – byt till “Min spellista” för att ändra', true); return; }
+  if (!tg.length) { toast('Skärmen följer schemat – tryck “Välj själv” för att ändra', true); return; }
   tg.forEach(function (n) { S.screens[n].playlist = []; }); update();
   busy = busy.then(function () {
     return fetchState().then(function (fresh) { tg.forEach(function (n) { fresh.screens[n].playlist = []; }); S = fresh; return save(fresh); });

@@ -1,5 +1,5 @@
 {
-  "rev": 305,
+  "rev": 318,
   "settings": {
     "cinema": "Moheda Bio",
     "blackout": {
@@ -145,7 +145,7 @@
       "rotation": 0,
       "interval": 6,
       "playlist": [],
-      "mode": "schedule",
+      "mode": "manual",
       "scheduleId": "s86nxcnod"
     },
     "2": {
@@ -159,7 +159,7 @@
         }
       ],
       "mode": "manual",
-      "scheduleId": "sqncra27i"
+      "scheduleId": "s86nxcnod"
     }
   },
   "schedules": [
