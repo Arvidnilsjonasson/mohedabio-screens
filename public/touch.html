@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Pekskärm – Moheda Bio</title>
 <link rel="icon" href="/logo.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest-touch.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Moheda Pek">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#5a0a17">
 <!-- Medvetet lätt sida: inga externa typsnitt, inga oskärpor/stora skuggor, miniatyrbilder och uppdatering på plats (för Raspberry Pi 3). -->
 <style>
   :root { --gold:#c9a45c; --cream:#f3ece0; --muted:#a79f92; --ink:#0f0c0b; --card:#1b1512; --wine:#5a0a17; }
@@ -26,6 +33,11 @@
   .clear.arm { background:#a3201f; border-color:#ff9c8a; }
   #clock { font-size:2.1rem; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; flex:none; min-width:5.2rem; text-align:right; }
 
+  #modebar { display:flex; flex-wrap:wrap; margin-bottom:.7rem; }
+  #modebar button { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:0 .5rem; margin-bottom:.4rem; min-height:3rem; border-radius:.8rem; background:rgba(243,236,224,.08); font-weight:700; font-size:1.05rem; color:var(--muted); }
+  #modebar button + button { margin-left:.5rem; }
+  #modebar button.on { background:#f0cf86; color:#22150a; }
+  #note { background:#3a2c10; color:#f0cf86; border-radius:.7rem; padding:.7rem .9rem; margin-bottom:.7rem; font-size:1rem; line-height:1.3; }
   #body { flex:1; min-height:0; display:flex; }
   #body > main { flex:1; min-width:0; }
   #scroller { display:none; }
@@ -86,6 +98,9 @@
     #clock { font-size:1.35rem; min-width:3.6rem; }
 
     main { padding:.5rem .5rem 1rem; }
+    #modebar { margin-bottom:.2rem; } #modebar button { min-height:2.6rem; font-size:.95rem; border-radius:.5rem; }
+    #modebar button + button { margin-left:.3rem; }
+    #note { font-size:.85rem; padding:.45rem .6rem; margin-bottom:.4rem; }
     h2 { font-size:.8rem; letter-spacing:.2em; margin:.1rem 0 .4rem; }
     .grid { grid-template-columns:1fr; grid-gap:.4rem; margin-bottom:.8rem; }
 
@@ -165,8 +180,10 @@ function inSched(e, n) {
   return true;
 }
 function bySchedule(st, n) { return st.screens[n].mode === 'schedule'; }
+function schedOf(st, n) { var l = st.schedules || [{ id: 's1', entries: st.schedule || [] }]; for (var i = 0; i < l.length; i++) if (l[i].id === st.screens[n].scheduleId) return l[i]; return l[0]; }
+function modeKey(st, n) { return bySchedule(st, n) ? 'sched:' + schedOf(st, n).id : 'manual'; }
 function has(st, n, kind, id) {
-  if (bySchedule(st, n)) return (st.schedule || []).some(function (e) { return e.kind === kind && e.ref === id && inSched(e, n); });
+  if (bySchedule(st, n)) return (schedOf(st, n).entries || []).some(function (e) { return e.kind === kind && e.ref === id && inSched(e, n); });
   return st.screens[n].playlist.some(function (p) { return p.kind === kind && p.id === id; });
 }
 function screenName(n) { return (S.screens[n] && S.screens[n].name) || 'Skärm ' + n; }
@@ -179,7 +196,7 @@ function fetchState() {
    build() skapar rutnätet bara när innehållet ändrats; update() byter enbart markeringar,
    så bilderna ritas inte om vid varje tryck. */
 function build() {
-  var sig = JSON.stringify([S.items.map(function (i) { return [i.id, i.title, i.price, i.poster]; }), S.pricelists.map(function (p) { return [p.id, p.name]; })]);
+  var sig = JSON.stringify([S.items.map(function (i) { return [i.id, i.title, i.price, i.poster]; }), S.pricelists.map(function (p) { return [p.id, p.name]; }), (S.slides || []).map(function (p) { return [p.id, p.title, p.text]; }), (S.schedules || []).map(function (x) { return [x.id, x.name]; })]);
   if (sig === gridSig) return; gridSig = sig;
   var chips = '<div class="chips"><span class="chip">1</span><span class="chip">2</span></div><div class="check">✓</div><div class="ring"></div>';
   var items = S.items.map(function (it) {
@@ -191,9 +208,15 @@ function build() {
     return '<div class="tile list" role="button" data-k="list" data-id="' + esc(pl.id) + '"><div class="glyph">☰</div><div class="shade"></div>' + chips +
       '<div class="info"><div class="t">' + esc(pl.name) + '</div><div class="p">Prislista</div></div></div>';
   }).join('');
-  $('#main').innerHTML = (items ? '<h2>Afficher &amp; event</h2><div class="grid">' + items + '</div>' : '') +
+  var slides = (S.slides || []).map(function (sl) {
+    return '<div class="tile list" role="button" data-k="slide" data-id="' + esc(sl.id) + '"><div class="glyph">▤</div><div class="shade"></div>' + chips +
+      '<div class="info"><div class="t">' + esc(sl.title || sl.text || 'Bild') + '</div><div class="p">' + (sl.type === 'photo' ? 'Bild med text' : 'Filmbild') + '</div></div></div>';
+  }).join('');
+  var modes = '<div id="modebar"><button data-m="manual">Min spellista</button>' + (S.schedules || []).map(function (x) { return '<button data-m="sched:' + esc(x.id) + '">' + esc(x.name || 'Schema') + '</button>'; }).join('') + '</div><div id="note" hidden></div>';
+  $('#main').innerHTML = modes + (items ? '<h2>Afficher &amp; event</h2><div class="grid">' + items + '</div>' : '') +
+    (slides ? '<h2>Egna bilder</h2><div class="grid">' + slides + '</div>' : '') +
     (lists ? '<h2>Prislistor</h2><div class="grid">' + lists + '</div>' : '') +
-    (!items && !lists ? '<div class="empty">Inget innehåll än.<br>Lägg till afficher och prislistor i kontrollpanelen.</div>' : '');
+    (!items && !lists && !slides ? '<div class="empty">Inget innehåll än.<br>Lägg till afficher och prislistor i kontrollpanelen.</div>' : '');
 }
 
 function update() {
@@ -201,6 +224,11 @@ function update() {
   Array.prototype.forEach.call(document.querySelectorAll('#seg button'), function (b) {
     b.classList.toggle('on', b.dataset.t === target);
     if (b.dataset.t !== 'both') b.textContent = screenName(b.dataset.t);
+  });
+  var sch = tg.filter(function (n) { return bySchedule(S, n); }), note = $('#note');
+  if (note) { note.hidden = !sch.length; note.textContent = sch.map(screenName).join(' och ') + ' följer schemat. Byt till “Min spellista” för att välja själv.'; }
+  Array.prototype.forEach.call(document.querySelectorAll('#modebar button'), function (b) {
+    b.classList.toggle('on', tg.every(function (n) { return modeKey(S, n) === b.dataset.m; }));
   });
   Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (t) {
     var k = t.dataset.k, id = t.dataset.id;
@@ -228,7 +256,7 @@ function apply(st, tg, kind, id, add) {
 var busy = Promise.resolve();
 function toggle(kind, id) {
   var tg = targets().filter(function (n) { return !bySchedule(S, n); });
-  if (!tg.length) { toast('Skärmen följer schemat – ändra under Skärmar i kontrollpanelen', true); return; }
+  if (!tg.length) { toast('Skärmen följer schemat – byt till “Min spellista” för att ändra', true); return; }
   var tg0 = tg, add = !tg.every(function (n) { return has(S, n, kind, id); });
   apply(S, tg, kind, id, add); update();                       // direkt respons på skärmen
   var names = tg.map(screenName).join(' och ');
@@ -240,7 +268,19 @@ function toggle(kind, id) {
     .catch(function (e) { if (e.message !== 'login') { toast('Kunde inte spara – försök igen', true); fetchState().then(render); } });
 }
 
-$('#main').addEventListener('click', function (e) { var t = e.target.closest('.tile'); if (t) toggle(t.dataset.k, t.dataset.id); });
+function setKey(st, n, key) { if (key === 'manual') st.screens[n].mode = 'manual'; else { st.screens[n].mode = 'schedule'; st.screens[n].scheduleId = key.slice(6); } }
+function setMode(key) {
+  var tg = targets(), names = tg.map(screenName).join(' och ');
+  tg.forEach(function (n) { setKey(S, n, key); }); update();
+  busy = busy.then(function () {
+    return fetchState().then(function (fresh) { tg.forEach(function (n) { setKey(fresh, n, key); }); S = fresh; return save(fresh); });
+  }).then(function () { update(); toast(key !== 'manual' ? names + ' följer nu schemat' : names + ' visar din egen spellista'); })
+    .catch(function (e) { if (e.message !== 'login') { toast('Kunde inte spara – försök igen', true); fetchState().then(render); } });
+}
+$('#main').addEventListener('click', function (e) {
+  var m = e.target.closest('#modebar button'); if (m) { setMode(m.dataset.m); return; }
+  var t = e.target.closest('.tile'); if (t) toggle(t.dataset.k, t.dataset.id);
+});
 $('#seg').addEventListener('click', function (e) {
   var b = e.target.closest('button'); if (!b) return;
   target = b.dataset.t; try { localStorage.setItem('touchTarget', target); } catch (x) {}
@@ -253,7 +293,7 @@ $('#clear').addEventListener('click', function () {
   if (!c.classList.contains('arm')) { c.classList.add('arm'); c.textContent = 'Tryck igen för att rensa'; armTimer = setTimeout(disarm, 3500); return; }
   disarm();
   var tg = targets().filter(function (n) { return !bySchedule(S, n); });
-  if (!tg.length) { toast('Skärmen följer schemat – ändra under Skärmar i kontrollpanelen', true); return; }
+  if (!tg.length) { toast('Skärmen följer schemat – byt till “Min spellista” för att ändra', true); return; }
   tg.forEach(function (n) { S.screens[n].playlist = []; }); update();
   busy = busy.then(function () {
     return fetchState().then(function (fresh) { tg.forEach(function (n) { fresh.screens[n].playlist = []; }); S = fresh; return save(fresh); });

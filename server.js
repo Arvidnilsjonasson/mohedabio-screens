@@ -22,14 +22,22 @@ function defaults() {
     settings: { cinema: 'Moheda Bio' },
     items: [],
     pricelists: [],
-    schedule: [],
+    slides: [],
+    schedules: [{ id: 's1', name: 'Schema', entries: [] }],
     screens: { 1: defaultScreen(1), 2: defaultScreen(2) },
   };
 }
 
+// Äldre data hade ett enda schema (schedule); nu finns flera namngivna (schedules)
+function migrate(d) {
+  if (!Array.isArray(d.schedules) || !d.schedules.length) d.schedules = [{ id: 's1', name: 'Schema', entries: Array.isArray(d.schedule) ? d.schedule : [] }];
+  delete d.schedule;
+  return d;
+}
+
 function load() {
   try {
-    const d = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+    const d = migrate(JSON.parse(fs.readFileSync(DB_FILE, 'utf8')));
     return { ...defaults(), ...d };
   } catch {
     return defaults();
@@ -45,6 +53,7 @@ function persist() {
 
 function cleanupUploads() {
   const used = new Set(db.items.map((i) => i.poster).filter(Boolean));
+  for (const sl of db.slides || []) { if (sl.image) used.add(sl.image); for (const r of sl.rows || []) if (r.poster) used.add(r.poster); }
   for (const f of fs.readdirSync(UPLOADS)) if (!used.has(f)) fs.unlink(path.join(UPLOADS, f), () => {});
   for (const f of fs.readdirSync(THUMBS)) if (!used.has(f.replace(/\.jpg$/, '')) && !used.has(f)) fs.unlink(path.join(THUMBS, f), () => {});
 }
@@ -91,7 +100,7 @@ setInterval(() => { for (const res of clients) res.write(': ping\n\n'); }, 25000
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
+  '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.webp': 'image/webp', '.gif': 'image/gif', '.avif': 'image/avif', '.svg': 'image/svg+xml',
 };
 const IMG_EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif', 'image/avif': '.avif' };
@@ -166,7 +175,7 @@ const server = http.createServer(async (req, res) => {
 
     if (p === '/api/state' && req.method === 'PUT') {
       const body = JSON.parse((await readBody(req, 5e6)).toString('utf8'));
-      db = { ...defaults(), ...body, rev: db.rev + 1 };
+      db = { ...defaults(), ...migrate(body), rev: db.rev + 1 };
       persist(); cleanupUploads(); broadcast();
       return json(res, 200, { rev: db.rev });
     }

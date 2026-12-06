@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  @font-face { font-family:'LucidaCasual'; src:url('/fonts/LucidaCasual.woff') format('woff'); font-display:swap; }
   :root { --gold:#c9a45c; --gold-soft:rgba(201,164,92,.35); --ink:#0d0b0a; --cream:#f3ece0; --muted:rgba(243,236,224,.62); --wine:#8a2433; }
   * { box-sizing:border-box; margin:0; padding:0; }
   html, body { width:100%; height:100%; background:#000; overflow:hidden; cursor:none; }
@@ -38,11 +39,13 @@
   .frame img { max-width:100%; max-height:100%; object-fit:contain; display:block; min-height:0; border-radius:calc(var(--u)*.7);
     box-shadow:0 calc(var(--u)*2.2) calc(var(--u)*7) rgba(0,0,0,.75), 0 0 0 calc(var(--u)*.2) var(--gold-soft); }
   .noart { padding:calc(var(--u)*6); font-size:calc(var(--u)*15); text-align:center; line-height:.95; color:var(--gold); }
-  .info { position:relative; z-index:3; width:calc(var(--u)*84); margin-bottom:calc(var(--u)*7); padding-top:calc(var(--u)*3.4); border-top:calc(var(--u)*.2) solid var(--gold-soft); display:flex; align-items:flex-end; gap:calc(var(--u)*4); }
-  .info .main { flex:1; min-width:0; }
+  .info { position:relative; z-index:3; flex:none; width:calc(var(--u)*84); height:calc(var(--u)*34); margin-bottom:calc(var(--u)*7); padding-top:calc(var(--u)*3.4); border-top:calc(var(--u)*.2) solid var(--gold-soft); display:flex; align-items:flex-end; gap:calc(var(--u)*4); }
+  .info .main { flex:1; min-width:0; height:100%; display:flex; flex-direction:column; justify-content:flex-end; }
+  .info .ttl { height:calc(var(--u)*17.5); display:flex; align-items:flex-end; overflow:hidden; }
+  .info .ttl h1 { --tk:1; font-size:calc(var(--u)*11.5*var(--tk)); max-width:100%; overflow-wrap:anywhere; text-wrap:balance; }
   .kind { font-size:calc(var(--u)*2.2); letter-spacing:.38em; text-transform:uppercase; font-weight:600; color:var(--gold); margin-bottom:calc(var(--u)*1.2); }
   .info h1 { font-size:calc(var(--u)*11.5); line-height:.95; font-weight:400; color:var(--cream); }
-  .info .sub { margin-top:calc(var(--u)*1.6); font-size:calc(var(--u)*3.3); font-weight:500; color:var(--muted); }
+  .info .sub { margin-top:calc(var(--u)*1.6); font-size:calc(var(--u)*3.3); font-weight:500; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .pricebox { flex:none; text-align:right; }
   .pricebox .lbl { font-size:calc(var(--u)*2); letter-spacing:.32em; text-transform:uppercase; font-weight:600; color:var(--muted); margin-right:-.32em; }
   .pricebox .price { font-size:calc(var(--u)*11); line-height:1; color:var(--gold); white-space:nowrap; margin-top:calc(var(--u)*.6); }
@@ -62,10 +65,37 @@
   .row .dots { flex:1; border-bottom:calc(var(--u)*.2) dotted rgba(243,236,224,.28); transform:translateY(calc(var(--u)*var(--k)*-.8)); min-width:calc(var(--u)*3); }
   .row .pr { font-size:calc(var(--u)*var(--k)*4.6); font-weight:600; color:var(--cream); white-space:nowrap; }
 
+  /* ---------- Bild med text ---------- */
+  .photo .pt { position:relative; z-index:3; width:calc(var(--u)*84); margin-bottom:calc(var(--u)*7); padding-top:calc(var(--u)*2.5); text-align:center; max-height:calc(var(--u)*42); overflow:hidden; --tk:1; }
+  .photo .pt h1 { font-size:calc(var(--u)*10*var(--tk)); line-height:1; font-weight:400; color:var(--cream); text-wrap:balance; }
+  .photo .pt .ptx { margin-top:calc(var(--u)*2); font-size:calc(var(--u)*3.6*var(--tk)); line-height:1.3; color:var(--muted); white-space:pre-line; }
+  .photo .pt h1 + .ptx { margin-top:calc(var(--u)*2.2); }
+  .photo.cover .cbg { position:absolute; inset:0; background-size:cover; background-position:center; }
+  .photo.cover .shade { background:linear-gradient(180deg, rgba(10,8,7,.55) 0%, rgba(10,8,7,0) 22%, rgba(10,8,7,0) 38%, rgba(10,8,7,.72) 70%, rgba(10,8,7,.96) 100%); }
+  .photo.cover .pt { position:absolute; left:calc(var(--u)*8); right:calc(var(--u)*8); bottom:0; width:auto; }
+  .photo.textonly { justify-content:center; } .photo.textonly .pt { margin-bottom:0; max-height:calc(var(--u)*120); }
+  .photo.textonly h1 { font-size:calc(var(--u)*14*var(--tk)); }
+  .photo.textonly .ptx { font-size:calc(var(--u)*4.6*var(--tk)); }
+
+  /* ---------- Egen bild ---------- */
+  .cust header h1 { font-size:calc(var(--u)*11.5); text-wrap:balance; padding:0 calc(var(--u)*6); }
+  .cust .ctext { margin:calc(var(--u)*3) auto 0; width:calc(var(--u)*80); text-align:center; font-size:calc(var(--u)*3.4); line-height:1.3; color:var(--muted); }
+  .crow { display:flex; align-items:center; gap:calc(var(--u)*var(--k)*3); padding:calc(var(--u)*var(--k)*1.6) 0; border-bottom:calc(var(--u)*.2) solid var(--gold-soft); }
+  .crow:last-child { border-bottom:0; }
+  .cposter { flex:none; width:calc(var(--u)*var(--k)*13); height:calc(var(--u)*var(--k)*19.5); object-fit:cover; border-radius:calc(var(--u)*var(--k)*.6); box-shadow:0 calc(var(--u)*.8) calc(var(--u)*2.5) rgba(0,0,0,.6), 0 0 0 calc(var(--u)*.15) var(--gold-soft); }
+  .cinfo { flex:1; min-width:0; }
+  .ctitle { font-size:calc(var(--u)*var(--k)*5.2); font-weight:600; line-height:1.12; }
+  .ctime { margin-top:calc(var(--u)*var(--k)*.8); font-size:calc(var(--u)*var(--k)*3.6); font-weight:600; line-height:1.25; color:var(--gold); }
+  .cprice { flex:none; font-size:calc(var(--u)*var(--k)*5); font-weight:700; color:var(--cream); white-space:nowrap; }
+
   /* ---------- Vänteläge ---------- */
-    .idle { justify-content:center; padding-top:0; }
-  .idle .welcome { text-align:center; font-size:calc(var(--u)*16); color:var(--cream); }
-  .idle .welcome::after { content:''; display:block; width:calc(var(--u)*14); height:calc(var(--u)*.35); background:var(--gold); margin:calc(var(--u)*3) auto 0; }
+  .idle { justify-content:center; padding-top:calc(var(--u)*24); }
+  .idle .welcome { position:relative; z-index:2; text-align:center; display:flex; flex-direction:column; align-items:center; margin-top:calc(var(--u)*-4); }
+  .idle .glow { position:absolute; top:calc(var(--u)*-8); width:calc(var(--u)*80); height:calc(var(--u)*80); border-radius:50%; background:radial-gradient(circle, rgba(201,164,92,.22) 0%, rgba(138,36,51,.18) 40%, rgba(0,0,0,0) 70%); }
+  .idle .wlogo { position:relative; width:calc(var(--u)*50); height:calc(var(--u)*50); filter:drop-shadow(0 calc(var(--u)*1.5) calc(var(--u)*3.5) rgba(0,0,0,.7)); }
+  .idle .wsmall { position:relative; margin-top:calc(var(--u)*7); font-size:calc(var(--u)*3.2); letter-spacing:.45em; margin-right:-.45em; text-transform:uppercase; font-weight:600; color:var(--gold); }
+  .idle .wname { position:relative; margin-top:calc(var(--u)*1.5); font-family:'LucidaCasual','Lucida Handwriting',cursive; font-size:calc(var(--u)*15); line-height:1.1; color:var(--cream); letter-spacing:.01em; }
+  .idle .wrule { position:relative; width:calc(var(--u)*14); height:calc(var(--u)*.35); background:var(--gold); margin-top:calc(var(--u)*3.5); }
 </style>
 </head>
 <body>
@@ -109,7 +139,7 @@ function posterHTML(it, cinema) {
     ${img ? `<div class="bg" style="background-image:url('${img}')"></div>` : ''}<div class="shade"></div>
     <div class="art">${img ? `<div class="frame"><img src="${img}" alt=""></div>` : `<div class="noart display">${esc(it.title)}</div>`}</div>
     <div class="info">
-      <div class="main"><div class="kind">${it.type === 'event' ? 'Event' : 'Film'}</div><h1 class="display">${esc(it.title)}</h1>${it.subtitle ? `<div class="sub">${esc(it.subtitle)}</div>` : ''}</div>
+      <div class="main"><div class="kind">${it.type === 'event' ? 'Event' : 'Film'}</div><div class="ttl"><h1 class="display">${esc(it.title)}</h1></div>${it.subtitle ? `<div class="sub">${esc(it.subtitle)}</div>` : ''}</div>
       ${it.price ? `<div class="pricebox"><div class="lbl">Pris</div><div class="price display">${esc(it.price)}</div></div>` : ''}
     </div></div>`;
 }
@@ -124,10 +154,39 @@ function listHTML(pl, cinema) {
     <div class="plbody"><div class="inner">${secs}</div></div></div>`;
 }
 
+function photoHTML(sl) {
+  const img = sl.image ? `/uploads/${esc(sl.image)}` : '';
+  const txt = (sl.title || sl.text) ? `<div class="pt">${sl.title ? `<h1 class="display">${esc(sl.title)}</h1>` : ''}${sl.text ? `<div class="ptx">${esc(sl.text)}</div>` : ''}</div>` : '';
+  if (!img) return `<div class="slide photo textonly">${txt}</div>`;
+  if (sl.fit === 'cover') return `<div class="slide photo cover"><div class="cbg" style="background-image:url('${img}')"></div><div class="shade"></div>${txt}</div>`;
+  return `<div class="slide poster photo"><div class="bg" style="background-image:url('${img}')"></div><div class="shade"></div>
+    <div class="art"><div class="frame"><img src="${img}" alt=""></div></div>${txt}</div>`;
+}
+
+function slideHTML(sl) {
+  if (sl.type === 'photo') return photoHTML(sl);
+  const rows = (sl.rows || []).filter((r) => r.title || r.time || r.price).map((r) => `<div class="crow">
+      ${r.poster ? `<img class="cposter" src="/uploads/${esc(r.poster)}" alt="">` : ''}
+      <div class="cinfo"><div class="ctitle">${esc(r.title)}</div>${r.time ? `<div class="ctime">${esc(r.time)}</div>` : ''}</div>
+      ${r.price ? `<div class="cprice">${esc(r.price)}</div>` : ''}</div>`).join('');
+  return `<div class="slide plist cust">
+    <header>${sl.title ? `<h1 class="display">${esc(sl.title)}</h1>` : ''}<div class="rule"></div>${sl.text ? `<div class="ctext">${esc(sl.text)}</div>` : ''}</header>
+    <div class="plbody" data-kmax="1.5"><div class="inner">${rows}</div></div></div>`;
+}
+
 function fit() {
+  stage.querySelectorAll('.photo .pt').forEach((b) => {
+    let k = 1; b.style.setProperty('--tk', k);
+    while (b.scrollHeight > b.clientHeight + 1 && k > 0.35) { k -= 0.04; b.style.setProperty('--tk', k.toFixed(2)); }
+  });
+  // Titeln skalas efter längd så att affischytan alltid är lika hög
+  stage.querySelectorAll('.info .ttl').forEach((box) => {
+    const h = box.querySelector('h1'); let k = 1; h.style.setProperty('--tk', k);
+    while ((h.scrollHeight > box.clientHeight + 1 || h.scrollWidth > h.clientWidth + 1) && k > 0.3) { k -= 0.03; h.style.setProperty('--tk', k.toFixed(2)); }
+  });
   stage.querySelectorAll('.plbody').forEach((b) => {
     const inner = b.querySelector('.inner');
-    let k = 1.8; inner.style.setProperty('--k', k);
+    let k = +b.dataset.kmax || 1.8; inner.style.setProperty('--k', k);
     while (inner.scrollHeight > b.clientHeight && k > 0.3) { k -= 0.03; inner.style.setProperty('--k', k.toFixed(2)); }
   });
 }
@@ -160,11 +219,12 @@ function apply() {
   updBlack();
   const sc = state.screens?.[num];
   if (!sc) { deck.innerHTML = `<div class="slide idle active"><div class="welcome display">Okänd skärm</div></div>`; return; }
-  const find = (k, id) => (k === 'item' ? state.items : state.pricelists).find((x) => x.id === id);
+  const find = (k, id) => (k === 'item' ? state.items : k === 'slide' ? (state.slides || []) : state.pricelists).find((x) => x.id === id);
   let entries;
   if (sc.mode === 'schedule') {
     const now = new Date();
-    entries = (state.schedule || []).filter((e) => schedMatch(e, num, now))
+    const all = state.schedules || [{ entries: state.schedule || [] }], sch = all.find((x) => x.id === sc.scheduleId) || all[0];
+    entries = (sch.entries || []).filter((e) => schedMatch(e, num, now))
       .sort((a, b) => (a.start || '').localeCompare(b.start || '') || (a.tFrom || '').localeCompare(b.tFrom || ''))
       .map((e) => ({ k: e.kind, d: find(e.kind, e.ref) })).filter((e) => e.d);
   } else entries = (sc.playlist || []).map((p) => ({ k: p.kind, d: find(p.kind, p.id) })).filter((e) => e.d);
@@ -175,8 +235,8 @@ function apply() {
   const cinema = state.settings?.cinema || '';
   layout(rotOf(sc));
   deck.innerHTML = entries.length
-    ? entries.map((e) => (e.k === 'item' ? posterHTML(e.d, cinema) : listHTML(e.d, cinema))).join('')
-    : `<div class="slide idle"><div class="welcome display">Välkommen</div></div>`;
+    ? entries.map((e) => (e.k === 'item' ? posterHTML(e.d, cinema) : e.k === 'slide' ? slideHTML(e.d) : listHTML(e.d, cinema))).join('')
+    : `<div class="slide idle"><div class="welcome"><div class="glow"></div><img class="wlogo" src="/logo.png" alt=""><div class="wsmall">Välkommen till</div><div class="wname display">${esc(cinema || 'Moheda Bio')}</div><div class="wrule"></div></div></div>`;
   slides = [...deck.querySelectorAll('.slide')];
   fit();
   idx = Math.min(idx, slides.length - 1);

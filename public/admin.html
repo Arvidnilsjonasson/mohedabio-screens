@@ -5,9 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skärmstyrning</title>
 <link rel="icon" href="/logo.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Moheda Styrning">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#5a0a17">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Limelight&display=swap" rel="stylesheet">
 <style>
+  @font-face { font-family:'LucidaCasual'; src:url('/fonts/LucidaCasual.woff') format('woff'); font-display:swap; }
   :root { --bg:#f5f4f1; --card:#fff; --ink:#1c1917; --mute:#78716c; --line:#e7e5e0; --line2:#d6d3cc; --brand:#8c1c2c; --brand-d:#701522; --gold:#d9a441; --side:#1a1210; --red:#b42318; --green:#18794e; --r:12px; --sh:0 1px 2px rgba(28,25,23,.06),0 1px 3px rgba(28,25,23,.04); }
   * { box-sizing:border-box; }
   [hidden] { display:none !important; }
@@ -16,7 +24,7 @@
   aside { background:var(--side); color:#e8dfd0; padding:22px 14px; display:flex; flex-direction:column; position:sticky; top:0; height:100vh; }
   .logo { display:flex; align-items:center; gap:12px; padding:4px 10px 22px; border-bottom:1px solid rgba(255,255,255,.08); margin-bottom:16px; }
   .logo img { width:46px; height:46px; flex:none; }
-  .logo b { display:block; font-family:'Limelight',serif; font-weight:400; font-size:18px; color:#f6e3ae; letter-spacing:.01em; }
+  .logo b { display:block; font-family:'LucidaCasual','Limelight',serif; font-weight:400; font-size:20px; color:#f6e3ae; letter-spacing:.01em; }
   .logo span { font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:#8f8272; }
   nav { display:flex; flex-direction:column; gap:2px; }
   nav button { display:flex; align-items:center; gap:11px; background:none; border:0; color:#b9ad9b; padding:10px 12px; border-radius:9px; font:inherit; font-weight:500; cursor:pointer; text-align:left; transition:.12s; }
@@ -129,6 +137,12 @@
   .srow .t { flex:1; min-width:180px; } .srow .t b { display:block; font-weight:600; font-size:15px; } .srow .t small { color:var(--mute); font-size:13px; }
   .srow .scr { display:flex; gap:6px; }
   .pill { font-size:12px; font-weight:600; padding:3px 10px; border-radius:99px; background:#f1eee7; color:var(--mute); white-space:nowrap; } .pill.ok { background:#e3f4ea; color:#1f7a45; } .pill.gray { background:#eee; color:#888; } .pill.scrp { background:#f6e9eb; color:var(--brand); }
+  .stabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; } .stab { padding:8px 16px; border-radius:99px; border:1px solid var(--line2); background:#fff; font-weight:600; cursor:pointer; } .stab:hover { background:#f5f3ee; } .stab.on { background:var(--brand); border-color:var(--brand); color:#fff; } .stab.add { border-style:dashed; color:var(--mute); }
+  dialog:has(.wide) { width:min(780px,96vw); }
+  .slrow { display:grid; grid-template-columns:44px 1fr 190px 90px auto; gap:8px; align-items:center; margin-bottom:8px; padding:8px; border:1px solid var(--line); border-radius:10px; background:#fcfbf9; }
+  .slrow .th { width:44px; height:64px; border-radius:6px; background:#e7e3da center/cover; display:grid; place-items:center; color:var(--mute); font-size:12px; }
+  .slrow .ctl { display:flex; gap:4px; }
+  .slrow input { padding:8px 10px; }
   .hint { font-size:13px; color:var(--mute); margin-top:14px; }
   @media (max-width:900px) {
     .app { grid-template-columns:1fr; grid-template-rows:auto 1fr; } aside { position:static; height:auto; flex-direction:row; flex-wrap:wrap; align-items:center; padding:10px 14px; gap:8px; }
@@ -209,6 +223,12 @@ function entryInfo(p) {
     const it = S.items.find((x) => x.id === p.id); if (!it) return null;
     return { title: it.title, sub: (it.type === 'event' ? 'Event' : 'Film') + (it.price ? ' · ' + it.price : ''), img: it.poster ? `/uploads/${it.poster}` : '', icon: '▣' };
   }
+  if (p.kind === 'slide') {
+    const sl = (S.slides || []).find((x) => x.id === p.id); if (!sl) return null;
+    if (sl.type === 'photo') return { title: sl.title || sl.text || '(bild)', sub: 'Bild med text', img: sl.image ? `/uploads/${sl.image}` : '', icon: '▤' };
+    const f = (sl.rows || []).find((r) => r.poster);
+    return { title: sl.title || '(utan rubrik)', sub: 'Egen bild · ' + (sl.rows || []).length + ' rader', img: f ? `/uploads/${f.poster}` : '', icon: '▤' };
+  }
   const pl = S.pricelists.find((x) => x.id === p.id); if (!pl) return null;
   return { title: pl.name, sub: 'Prislista', img: '', icon: '☰' };
 }
@@ -219,8 +239,9 @@ function playlistHTML(n) {
   const inList = new Set(sc.playlist.map((p) => p.kind + p.id));
   const optItems = S.items.filter((x) => !inList.has('item' + x.id));
   const optLists = S.pricelists.filter((x) => !inList.has('list' + x.id));
+  const optSlides = (S.slides || []).filter((x) => !inList.has('slide' + x.id));
   const sched = sc.mode === 'schedule';
-  const modebar = `<div class="modebar"><label style="margin:0">Den här skärmen visar</label><select data-f="mode"><option value="manual" ${sched ? '' : 'selected'}>Min spellista (manuellt)</option><option value="schedule" ${sched ? 'selected' : ''}>Schemat</option></select></div>`;
+  const modebar = `<div class="modebar"><label style="margin:0">Den här skärmen visar</label><select data-f="mode"><option value="manual" ${sched ? '' : 'selected'}>Min spellista (manuellt)</option>${schedList().map((x) => `<option value="sched:${x.id}" ${sched && schedOf(n).id === x.id ? 'selected' : ''}>Schema: ${esc(x.name || 'Schema')}</option>`).join('')}</select></div>`;
   const opts = `<div class="opts">
               <div><label>Sekunder per bild</label><input type="number" min="3" max="300" data-f="interval" value="${sc.interval}"></div>
               <div><label>Rotation</label><select data-f="rotation">
@@ -229,7 +250,7 @@ function playlistHTML(n) {
             </div>`;
   if (sched) {
     const now = schedActive(n);
-    return modebar + `<div class="empty" style="text-align:left">${now.length ? '<b>Visas just nu enligt schemat:</b><br>' + now.map((x) => '• ' + esc(x)).join('<br>') : 'Inget är schemalagt just nu – skärmen visar en välkomstbild.'}<br><a href="#schedule" onclick="setTab('schedule');return false" style="color:var(--brand);font-weight:600">Öppna schemat →</a></div>` + opts;
+    return modebar + `<div class="empty" style="text-align:left">${now.length ? '<b>Visas just nu enligt ' + esc(schedOf(n).name || 'schemat') + ':</b><br>' + now.map((x) => '• ' + esc(x)).join('<br>') : 'Inget är schemalagt just nu – skärmen visar en välkomstbild.'}<br><a href="#schedule" onclick="setTab('schedule');return false" style="color:var(--brand);font-weight:600">Öppna schemat →</a></div>` + opts;
   }
   return modebar + `${entries.length ? entries.map((e) => `<div class="pl-item" data-dd="pl" data-i="${e.i}">
                 <span class="grip" title="Dra för att flytta">⠿</span>
@@ -243,6 +264,7 @@ function playlistHTML(n) {
               <option value="">＋ Lägg till på skärmen…</option>
               ${optItems.length ? `<optgroup label="Afficher & event">${optItems.map((x) => `<option value="item:${x.id}">${esc(x.title)}</option>`).join('')}</optgroup>` : ''}
               ${optLists.length ? `<optgroup label="Prislistor">${optLists.map((x) => `<option value="list:${x.id}">${esc(x.name)}</option>`).join('')}</optgroup>` : ''}
+              ${optSlides.length ? `<optgroup label="Egna bilder">${optSlides.map((x) => `<option value="slide:${x.id}">${esc(x.title || '(utan rubrik)')}</option>`).join('')}</optgroup>` : ''}
             </select>
             ${opts}`;
 }
@@ -305,7 +327,7 @@ $('#main').addEventListener('change', (e) => {
     const sc = S.screens[card.dataset.n];
     if (el.dataset.act === 'add' && el.value) {
       const [k, id] = el.value.split(':'); sc.playlist.push({ kind: k, id }); save(); refreshPlaylist(card);
-    } else if (el.dataset.f === 'mode') { sc.mode = el.value; save(); refreshPlaylist(card); }
+    } else if (el.dataset.f === 'mode') { if (el.value === 'manual') sc.mode = 'manual'; else { sc.mode = 'schedule'; sc.scheduleId = el.value.slice(6); } save(); refreshPlaylist(card); }
     else if (el.dataset.f) { sc[el.dataset.f] = el.dataset.f === 'name' ? el.value : +el.value; save(); }
   }
 });
@@ -319,15 +341,21 @@ function schedMatch(e, n, now) {
   if (e.tFrom && e.tTo) { const m = now.getHours() * 60 + now.getMinutes(), a = hmin(e.tFrom), b = hmin(e.tTo); if (a <= b ? !(m >= a && m < b) : !(m >= a || m < b)) return false; }
   return true;
 }
-function schedTitle(e) { const x = e.kind === 'item' ? S.items.find((i) => i.id === e.ref) : S.pricelists.find((p) => p.id === e.ref); return x ? (e.kind === 'item' ? x.title : x.name) : null; }
-function schedActive(n) { const now = new Date(); return (S.schedule || []).filter((e) => schedMatch(e, n, now)).map(schedTitle).filter(Boolean); }
+function schedTitle(e) { if (e.kind === 'slide') { const s = (S.slides || []).find((i) => i.id === e.ref); return s ? (s.title || '(utan rubrik)') : null; } const x = e.kind === 'item' ? S.items.find((i) => i.id === e.ref) : S.pricelists.find((p) => p.id === e.ref); return x ? (e.kind === 'item' ? x.title : x.name) : null; }
+function schedList() { if (!S.schedules || !S.schedules.length) { S.schedules = [{ id: 's' + uid(), name: 'Schema', entries: S.schedule || [] }]; } delete S.schedule; return S.schedules; }
+function schedOf(n) { const l = schedList(); return l.find((x) => x.id === S.screens[n].scheduleId) || l[0]; }
+let curSched = null;
+function curSch() { const l = schedList(); return l.find((x) => x.id === curSched) || l[0]; }
+function schedActive(n) { const now = new Date(); return schedOf(n).entries.filter((e) => schedMatch(e, n, now)).map(schedTitle).filter(Boolean); }
 const fmtDay = (k) => new Date(k + 'T00:00').toLocaleDateString('sv-SE', { weekday: 'short', day: 'numeric', month: 'short' });
 function schedThumb(e) {
   if (e.kind === 'item') { const it = S.items.find((x) => x.id === e.ref); return it && it.poster ? `style="background-image:url('/thumbs/${esc(it.poster)}')"` : ''; }
+  if (e.kind === 'slide') { const s = (S.slides || []).find((x) => x.id === e.ref); const im = s && (s.image || ((s.rows || []).find((r) => r.poster) || {}).poster); return im ? `style="background-image:url('/thumbs/${esc(im)}')"` : ''; }
   return '';
 }
 function renderSchedule() {
-  const sch = (S.schedule = S.schedule || []).filter((e) => schedTitle(e));
+  const cs = curSch(), list = schedList(); curSched = cs.id;
+  const sch = cs.entries.filter((e) => schedTitle(e));
   const t = ymd(new Date());
   const sorted = sch.slice().sort((a, b) => (a.start || '').localeCompare(b.start || '') || (a.tFrom || '').localeCompare(b.tFrom || ''));
   const now = sorted.filter((e) => e.start <= t && e.end >= t), soon = sorted.filter((e) => e.start > t), past = sorted.filter((e) => e.end < t).reverse();
@@ -336,20 +364,30 @@ function renderSchedule() {
     const diff = Math.round((new Date(e.start + 'T00:00') - new Date(t + 'T00:00')) / 864e5);
     const pill = state === 'now' ? '<span class="pill ok">Visas nu</span>' : state === 'soon' ? `<span class="pill">${diff === 1 ? 'Imorgon' : 'Om ' + diff + ' dagar'}</span>` : '<span class="pill gray">Avslutad</span>';
     return `<div class="srow ${state === 'past' ? 'past' : ''}" data-e="${e.id}">
-      <div class="thumb" ${schedThumb(e)}>${e.kind === 'list' ? '≡' : ''}</div>
+      <div class="thumb" ${schedThumb(e)}>${e.kind === 'list' ? '≡' : e.kind === 'slide' ? '▤' : ''}</div>
       <div class="t"><b>${esc(schedTitle(e))}</b><small>${days} · ${e.tFrom && e.tTo ? e.tFrom + '–' + e.tTo : 'hela dagen'}</small></div>
       ${pill}<button class="btn ghost sm" data-edit="${e.id}">Ändra</button></div>`;
   };
   const group = (title, arr, state) => arr.length ? `<h3 class="sect">${title}</h3>${arr.map((e) => row(e, state)).join('')}` : '';
   $('#main').innerHTML = `
-    <div class="toolbar"><div><h2>Schema</h2><p class="lead">Här ser du vad som visas vilka dagar. Lägg in affischer och prislistor med datum och eventuella klockslag. Skärmar som är inställda på “Schemat” (under <a href="#screens" onclick="setTab('screens');return false">4 Skärmar</a>) visar innehållet här.</p></div><div class="sp"></div><button class="btn gold" id="schedNew">＋ Lägg in i schemat</button></div>
-    ${sch.length ? group('Visas nu', now, 'now') + group('Kommande', soon, 'soon') + group('Avslutade', past, 'past') : '<div class="empty card">Inget är schemalagt än. Klicka på “Lägg in i schemat” för att börja.</div>'}`;
+    <h2>Schema</h2><p class="lead">Skapa flera scheman, till exempel “Vanlig vecka” och “Julprogram”. Varje skärm väljer vilket schema den följer under <a href="#screens" onclick="setTab('screens');return false">4 Skärmar</a> (eller på pekskärmen).</p>
+    <div class="stabs">${list.map((x) => `<button class="stab ${x.id === cs.id ? 'on' : ''}" data-sid="${x.id}">${esc(x.name) || '(namnlöst)'}</button>`).join('')}<button class="stab add" id="schedAdd">＋ Nytt schema</button></div>
+    <div class="toolbar"><div style="flex:1;min-width:220px;max-width:380px"><label style="margin:0 0 4px">Schemats namn</label><input type="text" id="schedName" value="${esc(cs.name)}" placeholder="t.ex. Julprogram"></div><div class="sp"></div>
+      ${list.length > 1 ? '<button class="btn danger" id="schedDel">Ta bort schemat</button>' : ''}<button class="btn gold" id="schedNew">＋ Lägg in i schemat</button></div>
+    ${sch.length ? group('Visas nu', now, 'now') + group('Kommande', soon, 'soon') + group('Avslutade', past, 'past') : '<div class="empty card">Inget är schemalagt här än. Klicka på “Lägg in i schemat” för att börja.</div>'}`;
+  document.querySelectorAll('[data-sid]').forEach((b) => b.onclick = () => { curSched = b.dataset.sid; renderSchedule(); });
+  $('#schedAdd').onclick = () => { const n = { id: 's' + uid(), name: 'Schema ' + (list.length + 1), entries: [] }; list.push(n); curSched = n.id; save(); renderSchedule(); $('#schedName').select(); };
+  $('#schedName').oninput = (e) => { cs.name = e.target.value; const tb = document.querySelector(`[data-sid="${cs.id}"]`); if (tb) tb.textContent = cs.name || '(namnlöst)'; save(); };
+  if ($('#schedDel')) $('#schedDel').onclick = () => {
+    if (!confirm(`Ta bort schemat “${cs.name}” och allt i det? Skärmar som följde det går över till ett annat schema.`)) return;
+    S.schedules = list.filter((x) => x.id !== cs.id); curSched = null; save(); renderSchedule();
+  };
   $('#schedNew').onclick = () => openSchedDialog(null, t);
-  document.querySelectorAll('.srow').forEach((r) => r.onclick = () => openSchedDialog(S.schedule.find((e) => e.id === r.dataset.e)));
+  document.querySelectorAll('.srow').forEach((r) => r.onclick = () => openSchedDialog(cs.entries.find((e) => e.id === r.dataset.e)));
 }
 function openSchedDialog(existing, day) {
   const f = $('#dlgForm');
-  if (!S.items.length && !S.pricelists.length) {
+  if (!S.items.length && !S.pricelists.length && !(S.slides || []).length) {
     f.innerHTML = `<h3>Lägg in i schemat</h3><p class="lead">Du behöver skapa en affisch eller prislista först, under “1 Innehåll”.</p><div class="dlg-acts"><button type="button" class="btn gold" id="cancel">OK</button></div>`;
     $('#cancel').onclick = () => $('#dlg').close(); $('#dlg').showModal(); return;
   }
@@ -359,7 +397,8 @@ function openSchedDialog(existing, day) {
     <label>Vad ska visas?</label>
     <select id="s-ref"><option value="">Välj affisch eller prislista…</option>
       ${S.items.length ? `<optgroup label="Afficher & event">${S.items.map((x) => `<option value="item:${x.id}" ${cur === 'item:' + x.id ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}</optgroup>` : ''}
-      ${S.pricelists.length ? `<optgroup label="Prislistor">${S.pricelists.map((x) => `<option value="list:${x.id}" ${cur === 'list:' + x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>` : ''}</select>
+      ${S.pricelists.length ? `<optgroup label="Prislistor">${S.pricelists.map((x) => `<option value="list:${x.id}" ${cur === 'list:' + x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>` : ''}
+      ${(S.slides || []).length ? `<optgroup label="Egna bilder">${S.slides.map((x) => `<option value="slide:${x.id}" ${cur === 'slide:' + x.id ? 'selected' : ''}>${esc(x.title || '(utan rubrik)')}</option>`).join('')}</optgroup>` : ''}</select>
     <div class="row2"><div><label>Första dagen</label><input type="date" id="s-start" value="${esc(e.start)}"></div><div><label>Sista dagen</label><input type="date" id="s-end" value="${esc(e.end)}"></div></div>
     <label>Klockslag (valfritt)</label>
     <div class="row2"><div><small style="color:var(--mute)">Från</small><input type="time" id="s-tf" value="${esc(e.tFrom)}"></div><div><small style="color:var(--mute)">Till</small><input type="time" id="s-tt" value="${esc(e.tTo)}"></div></div>
@@ -367,7 +406,7 @@ function openSchedDialog(existing, day) {
     <div id="s-err" style="color:var(--red);min-height:20px;margin-top:8px"></div>
     <div class="dlg-acts" style="margin-top:8px">${existing ? '<button type="button" class="btn danger" id="s-del" style="margin-right:auto">Ta bort</button>' : ''}<button type="button" class="btn ghost" id="cancel">Avbryt</button><button type="submit" class="btn gold">Spara</button></div>`;
   $('#cancel').onclick = () => $('#dlg').close();
-  if (existing) $('#s-del').onclick = () => { S.schedule = S.schedule.filter((x) => x.id !== e.id); save(); $('#dlg').close(); renderSchedule(); };
+  if (existing) $('#s-del').onclick = () => { const c = curSch(); c.entries = c.entries.filter((x) => x.id !== e.id); save(); $('#dlg').close(); renderSchedule(); };
   f.onsubmit = (ev) => {
     ev.preventDefault();
     const [kind, ref] = $('#s-ref').value.split(':');
@@ -377,8 +416,7 @@ function openSchedDialog(existing, day) {
     if (en < st) return err('Sista dagen kan inte vara före första dagen.');
     if (!!tf !== !!tt) return err('Fyll i både “Från” och “Till”, eller lämna båda tomma.');
     Object.assign(e, { kind, ref, start: st, end: en, tFrom: tf, tTo: tt });
-    S.schedule = S.schedule || [];
-    const i = S.schedule.findIndex((x) => x.id === e.id); if (i >= 0) S.schedule[i] = e; else S.schedule.push(e);
+    const ent = curSch().entries, i = ent.findIndex((x) => x.id === e.id); if (i >= 0) ent[i] = e; else ent.push(e);
     save(); $('#dlg').close();
     renderSchedule();
   };
@@ -387,21 +425,37 @@ function openSchedDialog(existing, day) {
 
 
 function renderItems() {
-  const empty = !S.items.length && !S.pricelists.length;
+  const empty = !S.items.length && !S.pricelists.length && !(S.slides || []).length;
   $('#main').innerHTML = `
-    <div class="toolbar"><div><h2>Innehåll</h2><p class="lead">Här skapar och ändrar du allt du kan visa – afficher, event och prislistor.</p></div><div class="sp"></div>
-      <button class="btn ghost" id="newList">＋ Ny prislista</button><button class="btn gold" id="newItem">＋ Ny affisch / event</button></div>
-    <ol class="steps"><li>Skapa en affisch eller prislista här</li><li>Lägg in den i <b>3 Schema</b> med datum</li><li>Välj <b>Schemat</b> eller din egen spellista under <b>4 Skärmar</b></li></ol>
+    <div class="toolbar"><div><h2>Innehåll</h2><p class="lead">Här skapar och ändrar du allt du kan visa – afficher, event och prislistor.</p></div><div class="sp"></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+      <button class="btn ghost" id="newPhoto">＋ Ny bild med text</button><button class="btn ghost" id="newSlide">＋ Ny filmbild</button><button class="btn ghost" id="newList">＋ Ny prislista</button><button class="btn gold" id="newItem">＋ Ny affisch / event</button></div></div>
+    <ol class="steps"><li>Skapa en affisch, prislista eller bild här</li><li>Lägg in den i <b>3 Schema</b> med datum</li><li>Välj <b>Schemat</b> eller din egen spellista under <b>4 Skärmar</b></li></ol>
     ${empty ? '<div class="empty card">Inget innehåll än. Klicka på “Ny affisch / event” för att komma igång.</div>' : ''}
     ${S.items.length ? `<h3 class="sect">Afficher &amp; event</h3><div class="grid">${S.items.map((it) => { return `<div class="tile">
       <div class="img" style="${it.poster ? `background-image:url('/uploads/${esc(it.poster)}')` : ''}">${it.poster ? '' : 'Ingen bild'}<span class="tag">${it.type === 'event' ? 'Event' : 'Film'}</span></div>
       <div class="meta"><b>${esc(it.title)}</b>${it.subtitle ? `<small>${esc(it.subtitle)}</small>` : ''}${it.price ? `<div class="pr">${esc(it.price)}</div>` : ''}</div>
       <div class="acts" style="padding-top:0"><button class="btn ghost sm" data-edit="${it.id}">Redigera</button><button class="btn danger sm" data-del="${it.id}">Ta bort</button></div></div>`; }).join('')}</div>` : ''}
+    ${(S.slides || []).length ? `<h3 class="sect">Egna bilder</h3><div class="grid">${S.slides.map((sl) => `<div class="tile">
+      ${sl.type === 'photo' ? `<div class="img" style="height:150px;aspect-ratio:auto;${sl.image ? `background-image:url('/uploads/${esc(sl.image)}')` : ''}">${sl.image ? '' : 'Bara text'}</div>
+      <div class="meta"><b>${esc(sl.title || '(utan rubrik)')}</b><small>Bild med text</small></div>` : `<div class="img pl">${esc(sl.title || '(utan rubrik)')}</div>
+      <div class="meta"><small>Filmbild · ${(sl.rows || []).length} rader</small></div>`}
+      <div class="acts" style="padding-top:0"><button class="btn ghost sm" data-editslide="${sl.id}">Redigera</button><button class="btn danger sm" data-delslide="${sl.id}">Ta bort</button></div></div>`).join('')}</div>` : ''}
     ${S.pricelists.length ? `<h3 class="sect">Prislistor</h3><div class="grid">${S.pricelists.map((pl) => { return `<div class="tile">
       <div class="img pl">${esc(pl.name) || '(namnlös)'}</div>
       <div class="meta"><small>${pl.sections.length} grupper · ${pl.sections.reduce((a, x) => a + x.rows.length, 0)} rader</small></div>
       <div class="acts" style="padding-top:0"><button class="btn ghost sm" data-editlist="${pl.id}">Redigera</button></div></div>`; }).join('')}</div>` : ''}`;
   $('#newItem').onclick = () => openItemDialog();
+  $('#newSlide').onclick = () => openSlideDialog();
+  $('#newPhoto').onclick = () => openPhotoDialog();
+  document.querySelectorAll('[data-editslide]').forEach((b) => b.onclick = () => { const sl = S.slides.find((x) => x.id === b.dataset.editslide); (sl.type === 'photo' ? openPhotoDialog : openSlideDialog)(sl); });
+  document.querySelectorAll('[data-delslide]').forEach((b) => b.onclick = () => {
+    const sl = S.slides.find((x) => x.id === b.dataset.delslide);
+    if (!confirm(`Ta bort bilden “${sl.title || '(utan rubrik)'}”? Den försvinner också från skärmarna och scheman.`)) return;
+    S.slides = S.slides.filter((x) => x.id !== sl.id);
+    Object.values(S.screens).forEach((s) => s.playlist = s.playlist.filter((p) => !(p.kind === 'slide' && p.id === sl.id)));
+    schedList().forEach((x) => { x.entries = x.entries.filter((e) => !(e.kind === 'slide' && e.ref === sl.id)); });
+    save(); renderItems();
+  });
   $('#newList').onclick = () => {
     const n = { id: uid(), name: 'Kiosken', sections: [{ title: 'Dryck', rows: [{ name: '', price: '', note: '' }] }] };
     S.pricelists.push(n); curList = n.id; save(); setTab('lists');
@@ -413,7 +467,7 @@ function renderItems() {
     if (!confirm(`Ta bort “${it.title}”? Den försvinner också från skärmarna.`)) return;
     S.items = S.items.filter((x) => x.id !== it.id);
     Object.values(S.screens).forEach((s) => s.playlist = s.playlist.filter((p) => !(p.kind === 'item' && p.id === it.id)));
-    S.schedule = (S.schedule || []).filter((e) => !(e.kind === 'item' && e.ref === it.id)); save(); renderItems();
+    schedList().forEach((x) => { x.entries = x.entries.filter((e) => !(e.kind === 'item' && e.ref === it.id)); }); save(); renderItems();
   });
 }
 
@@ -454,6 +508,95 @@ function openItemDialog(existing) {
     it.type = $('#f-type').value; it.price = $('#f-price').value.trim(); it.title = $('#f-title').value.trim(); it.subtitle = $('#f-sub').value.trim();
     if (!it.title) { $('#f-title').focus(); return; }
     if (existing) S.items[S.items.findIndex((x) => x.id === it.id)] = it; else S.items.unshift(it);
+    save(); $('#dlg').close(); renderItems();
+  };
+  $('#dlg').showModal();
+}
+
+function openSlideDialog(existing) {
+  const sl = existing ? JSON.parse(JSON.stringify(existing)) : { id: uid(), title: '', text: '', rows: [] };
+  sl.rows = sl.rows || [];
+  const f = $('#dlgForm');
+  const rowsHTML = () => sl.rows.length ? sl.rows.map((r, i) => `<div class="slrow" data-i="${i}">
+      <div class="th" style="${r.poster ? `background-image:url('/thumbs/${esc(r.poster)}')` : ''}">${r.poster ? '' : '–'}</div>
+      <input type="text" data-k="title" placeholder="Titel" value="${esc(r.title)}">
+      <input type="text" data-k="time" placeholder="Tid, t.ex. 18:00" value="${esc(r.time)}">
+      <input type="text" data-k="price" placeholder="Pris, t.ex. 120 kr" value="${esc(r.price)}">
+      <div class="ctl"><button type="button" class="icon" data-a="up" title="Flytta upp">↑</button><button type="button" class="icon" data-a="down" title="Flytta ned">↓</button><button type="button" class="icon" data-a="del" title="Ta bort raden">✕</button></div></div>`).join('')
+    : '<div class="empty">Inga rader än. Lägg till en film nedan.</div>';
+  f.innerHTML = `<div class="wide"><h3>${existing ? 'Redigera egen bild' : 'Ny egen bild'}</h3>
+    <label>Rubrik</label><input type="text" id="sl-title" placeholder="t.ex. Helgens filmer" value="${esc(sl.title)}">
+    <label>Beskrivning (valfri)</label><input type="text" id="sl-text" placeholder="t.ex. Biljetter säljs i kiosken från 17:30" value="${esc(sl.text)}">
+    <label>Filmer och rader</label>
+    <div id="sl-rows">${rowsHTML()}</div>
+    <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">
+      <select id="sl-add" style="flex:1;min-width:220px"><option value="">＋ Lägg till film från Innehåll…</option>${S.items.map((x) => `<option value="${x.id}">${esc(x.title)}</option>`).join('')}</select>
+      <button type="button" class="btn ghost" id="sl-empty">＋ Tom rad</button></div>
+    <div class="dlg-acts"><button type="button" class="btn ghost" id="cancel">Avbryt</button><button type="submit" class="btn gold">Spara</button></div></div>`;
+  const redraw = () => { $('#sl-rows').innerHTML = rowsHTML(); };
+  $('#sl-rows').oninput = (e) => { const r = e.target.closest('.slrow'); if (r && e.target.dataset.k) sl.rows[+r.dataset.i][e.target.dataset.k] = e.target.value; };
+  $('#sl-rows').onclick = (e) => {
+    const b = e.target.closest('[data-a]'); if (!b) return; const i = +b.closest('.slrow').dataset.i;
+    if (b.dataset.a === 'up') move(sl.rows, i, -1); else if (b.dataset.a === 'down') move(sl.rows, i, 1); else sl.rows.splice(i, 1);
+    redraw();
+  };
+  $('#sl-add').onchange = (e) => {
+    const it = S.items.find((x) => x.id === e.target.value); if (!it) return;
+    sl.rows.push({ title: it.title, time: '', price: it.price || '', poster: it.poster || '' }); e.target.value = ''; redraw();
+    const last = $('#sl-rows').querySelector('.slrow:last-child [data-k=time]'); if (last) last.focus();
+  };
+  $('#sl-empty').onclick = () => { sl.rows.push({ title: '', time: '', price: '', poster: '' }); redraw(); $('#sl-rows').querySelector('.slrow:last-child [data-k=title]').focus(); };
+  $('#cancel').onclick = () => $('#dlg').close();
+  f.onsubmit = (e) => {
+    e.preventDefault();
+    sl.title = $('#sl-title').value.trim(); sl.text = $('#sl-text').value.trim();
+    if (!sl.title && !sl.rows.length) { $('#sl-title').focus(); return; }
+    S.slides = S.slides || [];
+    const i = S.slides.findIndex((x) => x.id === sl.id); if (i >= 0) S.slides[i] = sl; else S.slides.push(sl);
+    save(); $('#dlg').close(); renderItems();
+  };
+  $('#dlg').showModal();
+}
+
+function openPhotoDialog(existing) {
+  const sl = existing ? { ...existing } : { id: uid(), type: 'photo', title: '', text: '', image: '', fit: 'contain' };
+  const f = $('#dlgForm');
+  f.innerHTML = `<h3>${existing ? 'Redigera bild med text' : 'Ny bild med text'}</h3>
+    <label>Bild (valfri)</label>
+    <div class="drop" id="drop"><div class="pv" id="pv">Klicka eller släpp bild här</div><div><b id="fname">${sl.image ? 'Bild uppladdad' : 'Ingen bild vald'}</b><br><small style="color:var(--mute)">Vilken bild som helst – t.ex. en annons, ett foto eller en affisch.</small><br><button type="button" class="btn ghost sm" id="rmImg" style="margin-top:8px" ${sl.image ? '' : 'hidden'}>Ta bort bilden</button></div></div>
+    <input type="file" id="file" accept="image/*" hidden>
+    <label>Rubrik (valfri)</label><input type="text" id="p-title" placeholder="t.ex. Stort tack för i år!">
+    <label>Text (valfri)</label><textarea id="p-text" rows="3" placeholder="Skriv vad du vill. Radbrytningar behålls." style="width:100%;padding:9px 12px;border:1px solid var(--line2);border-radius:9px;font:inherit;resize:vertical"></textarea>
+    <label>Så visas bilden</label>
+    <select id="p-fit"><option value="contain">Hela bilden syns, texten under</option><option value="cover">Bilden fyller hela skärmen, texten över</option></select>
+    <div class="dlg-acts"><button type="button" class="btn ghost" id="cancel">Avbryt</button><button type="submit" class="btn gold">Spara</button></div>`;
+  $('#p-title').value = sl.title; $('#p-text').value = sl.text; $('#p-fit').value = sl.fit || 'contain';
+  const pv = $('#pv');
+  const showPv = () => { if (sl.image) { pv.style.backgroundImage = `url('/uploads/${sl.image}')`; pv.textContent = ''; } else { pv.style.backgroundImage = ''; pv.textContent = 'Klicka eller släpp bild här'; } $('#rmImg').hidden = !sl.image; };
+  showPv();
+  async function upload(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    $('#fname').textContent = 'Laddar upp…';
+    try {
+      const r = await fetch('/api/upload', { method: 'POST', headers: { 'Content-Type': file.type }, body: file });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error);
+      sl.image = j.file; $('#fname').textContent = file.name; showPv();
+    } catch (e) { $('#fname').textContent = 'Fel: ' + e.message; }
+  }
+  const drop = $('#drop');
+  drop.onclick = (e) => { if (e.target.id !== 'rmImg') $('#file').click(); };
+  $('#rmImg').onclick = () => { sl.image = ''; $('#fname').textContent = 'Ingen bild vald'; showPv(); };
+  $('#file').onchange = (e) => upload(e.target.files[0]);
+  drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('over'); };
+  drop.ondragleave = () => drop.classList.remove('over');
+  drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); upload(e.dataTransfer.files[0]); };
+  $('#cancel').onclick = () => $('#dlg').close();
+  f.onsubmit = (e) => {
+    e.preventDefault();
+    sl.title = $('#p-title').value.trim(); sl.text = $('#p-text').value.trim(); sl.fit = $('#p-fit').value;
+    if (!sl.image && !sl.title && !sl.text) { $('#p-title').focus(); return; }
+    S.slides = S.slides || [];
+    const i = S.slides.findIndex((x) => x.id === sl.id); if (i >= 0) S.slides[i] = sl; else S.slides.push(sl);
     save(); $('#dlg').close(); renderItems();
   };
   $('#dlg').showModal();
@@ -500,7 +643,7 @@ function bindEditor(pl) {
     if (!confirm(`Ta bort prislistan “${pl.name}”?`)) return;
     S.pricelists = S.pricelists.filter((x) => x.id !== pl.id);
     Object.values(S.screens).forEach((s) => s.playlist = s.playlist.filter((p) => !(p.kind === 'list' && p.id === pl.id)));
-    S.schedule = (S.schedule || []).filter((e) => !(e.kind === 'list' && e.ref === pl.id));
+    schedList().forEach((x) => { x.entries = x.entries.filter((e) => !(e.kind === 'list' && e.ref === pl.id)); });
     save(); renderLists();
   };
   $('#addSec').onclick = () => { pl.sections.push({ title: '', rows: [{ name: '', price: '', note: '' }] }); save(); renderLists(); };

@@ -1,5 +1,5 @@
 {
-  "rev": 226,
+  "rev": 305,
   "settings": {
     "cinema": "Moheda Bio",
     "blackout": {
@@ -145,7 +145,8 @@
       "rotation": 0,
       "interval": 6,
       "playlist": [],
-      "mode": "schedule"
+      "mode": "schedule",
+      "scheduleId": "s86nxcnod"
     },
     "2": {
       "name": "Skärm 2",
@@ -157,33 +158,35 @@
           "id": "w1f9yq5a"
         }
       ],
-      "mode": "manual"
+      "mode": "manual",
+      "scheduleId": "sqncra27i"
     }
   },
-  "schedule": [
+  "schedules": [
     {
-      "id": "dr7wwoyj",
-      "kind": "item",
-      "ref": "yvb78w54",
-      "screens": [
-        "1"
-      ],
-      "start": "2026-12-05",
-      "end": "2026-12-20",
-      "tFrom": "",
-      "tTo": ""
-    },
-    {
-      "id": "pvjbvnai",
-      "kind": "item",
-      "ref": "13uthvxr",
-      "screens": [
-        "1"
-      ],
-      "start": "2026-12-05",
-      "end": "2026-12-13",
-      "tFrom": "",
-      "tTo": ""
+      "id": "s86nxcnod",
+      "name": "Sommar26",
+      "entries": [
+        {
+          "id": "s06dmkr5",
+          "kind": "item",
+          "ref": "13uthvxr",
+          "start": "2026-12-06",
+          "end": "2026-12-06",
+          "tFrom": "",
+          "tTo": ""
+        },
+        {
+          "id": "bi0znchp",
+          "kind": "item",
+          "ref": "yvb78w54",
+          "start": "2026-12-06",
+          "end": "2026-12-06",
+          "tFrom": "",
+          "tTo": ""
+        }
+      ]
     }
-  ]
+  ],
+  "slides": []
 }
