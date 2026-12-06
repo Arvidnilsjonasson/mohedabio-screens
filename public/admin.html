@@ -16,13 +16,18 @@
   aside { background:var(--side); color:#e8dfd0; padding:22px 14px; display:flex; flex-direction:column; position:sticky; top:0; height:100vh; }
   .logo { display:flex; align-items:center; gap:12px; padding:4px 10px 22px; border-bottom:1px solid rgba(255,255,255,.08); margin-bottom:16px; }
   .logo img { width:46px; height:46px; flex:none; }
-  .logo b { display:block; font-family:'Limelight',serif; font-weight:400; font-size:22px; color:#f6e3ae; letter-spacing:.02em; }
+  .logo b { display:block; font-family:'Limelight',serif; font-weight:400; font-size:18px; color:#f6e3ae; letter-spacing:.01em; }
   .logo span { font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:#8f8272; }
   nav { display:flex; flex-direction:column; gap:2px; }
   nav button { display:flex; align-items:center; gap:11px; background:none; border:0; color:#b9ad9b; padding:10px 12px; border-radius:9px; font:inherit; font-weight:500; cursor:pointer; text-align:left; transition:.12s; }
+  nav button .num { width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,.08); display:grid; place-items:center; font-size:12px; font-weight:700; flex:none; } nav button.on .num { background:var(--gold); color:#2b211c; }
+  .steps { display:flex; gap:10px; flex-wrap:wrap; margin:0 0 22px; padding:0; list-style:none; counter-reset:s; } .steps li { counter-increment:s; display:flex; gap:9px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:10px; padding:9px 14px; font-size:13.5px; color:var(--ink); } .steps li::before { content:counter(s); width:22px; height:22px; border-radius:50%; background:var(--brand); color:#fff; display:grid; place-items:center; font-size:12px; font-weight:700; flex:none; }
+  h3.sect { margin:26px 0 12px; font-size:15px; letter-spacing:.02em; color:var(--mute); text-transform:uppercase; font-size:12px; letter-spacing:.1em; }
+  .tile .img.pl { aspect-ratio:auto; height:110px; background:linear-gradient(135deg,#3a1018,#150d0b); color:#f6e3ae; font-family:'Limelight',serif; font-size:20px; padding:10px; text-align:center; }
   nav button svg { width:18px; height:18px; flex:none; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
   nav button:hover { background:rgba(255,255,255,.05); color:#fff; }
   nav button.on { background:rgba(217,164,65,.14); color:#f6e3ae; box-shadow:inset 3px 0 0 var(--gold); }
+  .navlink { display:flex; align-items:center; gap:11px; color:#b9ad9b; padding:10px 12px; border-radius:9px; font-weight:500; text-decoration:none; margin-top:2px; } .navlink svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; } .navlink:hover { background:rgba(255,255,255,.05); color:#fff; }
   .side-foot { margin-top:auto; padding:14px 10px 0; border-top:1px solid rgba(255,255,255,.08); font-size:12.5px; }
   #status { color:#8f8272; display:flex; align-items:center; gap:7px; margin-bottom:10px; }
   #status::before { content:''; width:7px; height:7px; border-radius:50%; background:#8f8272; }
@@ -33,7 +38,7 @@
   h2 { margin:0 0 4px; font-size:24px; font-weight:700; letter-spacing:-.015em; }
   .lead { color:var(--mute); margin:0 0 24px; max-width:640px; }
   button, select, input, textarea { font:inherit; }
-  input[type=text], input[type=number], input[type=password], select { width:100%; padding:9px 12px; border:1px solid var(--line2); border-radius:9px; background:#fff; color:var(--ink); transition:.12s; }
+  input[type=text], input[type=number], input[type=password], input[type=date], input[type=time], select { width:100%; padding:9px 12px; border:1px solid var(--line2); border-radius:9px; background:#fff; color:var(--ink); transition:.12s; }
   input:hover, select:hover { border-color:#bdb9b0; }
   input:focus, select:focus { outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(140,28,44,.14); }
   label { display:block; font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--mute); margin:14px 0 5px; }
@@ -65,7 +70,7 @@
   .urlbox code { flex:1; background:#f5f3ee; padding:6px 10px; border-radius:7px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink); font-size:12.5px; }
 
   /* Afficher */
-  .toolbar { display:flex; align-items:flex-end; margin-bottom:22px; gap:12px; } .toolbar .sp { flex:1; } .toolbar .lead { margin:0; }
+  .toolbar { display:flex; align-items:flex-end; flex-wrap:wrap; margin-bottom:22px; gap:12px; } .toolbar .sp { flex:1; } .toolbar .lead { margin:0; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:20px; }
   .tile { background:var(--card); border:1px solid var(--line); border-radius:var(--r); overflow:hidden; display:flex; flex-direction:column; box-shadow:var(--sh); transition:.15s; }
   .tile:hover { box-shadow:0 6px 18px rgba(28,25,23,.12); transform:translateY(-2px); }
@@ -73,7 +78,8 @@
   .tile .tag { position:absolute; top:10px; left:10px; background:rgba(28,18,16,.82); color:#f6e3ae; font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:99px; text-transform:uppercase; letter-spacing:.1em; backdrop-filter:blur(4px); }
   .tile .meta { padding:12px 14px 6px; flex:1; } .tile .meta b { display:block; font-weight:600; } .tile .meta small { color:var(--mute); display:block; }
   .tile .meta .pr { color:var(--brand); font-weight:700; margin-top:4px; }
-  .tile .acts { display:flex; gap:6px; padding:8px 14px 14px; }
+  .tile .acts { display:flex; flex-wrap:wrap; gap:6px; padding:8px 14px 14px; } .tile .acts .btn { white-space:nowrap; }
+  .toolbar .btn { white-space:nowrap; flex:none; } .logo b { white-space:nowrap; }
   .tile .used { font-size:12px; color:var(--green); margin-top:6px; font-weight:500; }
 
   /* Dialog */
@@ -96,8 +102,33 @@
   .section { border:1px solid var(--line); border-radius:12px; padding:16px; margin-top:16px; background:#fbfaf7; }
   .section .sh { display:flex; gap:8px; align-items:center; } .section .sh input { font-weight:700; }
   .prow { display:grid; grid-template-columns:1fr 130px auto; gap:8px; margin-top:9px; align-items:start; }
-  .prow .note { grid-column:1; margin-top:-3px; } .prow .note input { font-size:13px; padding:6px 11px; color:var(--mute); }
+  .prow .note { grid-column:1 / 3; margin-top:-3px; } .prow .note input { font-size:13px; padding:6px 11px; color:var(--mute); }
   .prow .ctl { display:flex; gap:4px; }
+  .lead a { color:var(--brand); font-weight:600; }
+  .paper { max-width:640px; }
+  .paper .title input { font-size:22px; font-weight:700; border-color:transparent; background:transparent; padding-left:0; } .paper .title input:hover, .paper .title input:focus { border-color:var(--line2); background:#fff; padding-left:12px; }
+  .paper .section { background:#fff; padding:6px 16px 14px; margin-top:14px; }
+  .paper .section .sh input { font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--brand); border-color:transparent; background:transparent; padding-left:0; } .paper .section .sh input:focus, .paper .section .sh input:hover { background:#fcfbf9; border-color:var(--line2); padding-left:12px; }
+  .paper .sh { border-bottom:2px solid var(--brand); padding:6px 0 4px; margin-bottom:4px; }
+  .paper .prow { margin-top:0; padding:3px 0; border-bottom:1px dotted var(--line2); gap:6px; grid-template-columns:1fr 110px auto; align-items:center; }
+  .paper .prow input { border-color:transparent; background:transparent; padding:8px 8px; } .paper .prow input:hover { background:#faf8f3; } .paper .prow input:focus { background:#fff; border-color:var(--brand); }
+  .paper .prow input[data-row=price] { text-align:right; font-weight:600; }
+  .paper .prow .ctl { opacity:.25; transition:.12s; } .paper .prow:hover .ctl, .paper .prow:focus-within .ctl { opacity:1; }
+  .paper .icon { width:26px; height:26px; font-size:12px; }
+  .paper .addrow { display:block; width:100%; text-align:left; background:none; border:0; color:var(--mute); padding:10px 8px 2px; cursor:pointer; font:inherit; font-size:14px; } .paper .addrow:hover { color:var(--brand); }
+  .paper .note.hid { display:none; }
+  .howto { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-size:13.5px; color:var(--mute); margin-bottom:14px; }
+  .grip { cursor:grab; color:#b5ab9b; user-select:none; font-size:17px; line-height:1; padding:0 4px; flex:none; width:auto !important; background:none !important; border:0 !important; } .grip:hover { color:var(--brand); } .grip:active { cursor:grabbing; }
+  .dragging { opacity:.35; }
+  .drop-before { box-shadow:0 -3px 0 var(--brand); } .drop-after { box-shadow:0 3px 0 var(--brand); } .drop-into { outline:2px dashed var(--brand); outline-offset:-2px; }
+  .modebar { display:flex; gap:10px; align-items:center; margin-bottom:12px; flex-wrap:wrap; } .modebar select { width:auto; flex:1; min-width:180px; font-weight:600; }
+  /* Schema */
+  .srow { display:flex; align-items:center; gap:14px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin-bottom:8px; box-shadow:var(--sh); cursor:pointer; transition:.12s; flex-wrap:wrap; } .srow:hover { border-color:var(--line2); box-shadow:0 4px 14px rgba(28,25,23,.1); }
+  .srow.past { opacity:.55; }
+  .srow .thumb { width:38px; height:56px; border-radius:6px; background:#e7e3da center/cover; flex:none; display:grid; place-items:center; color:var(--mute); font-size:20px; }
+  .srow .t { flex:1; min-width:180px; } .srow .t b { display:block; font-weight:600; font-size:15px; } .srow .t small { color:var(--mute); font-size:13px; }
+  .srow .scr { display:flex; gap:6px; }
+  .pill { font-size:12px; font-weight:600; padding:3px 10px; border-radius:99px; background:#f1eee7; color:var(--mute); white-space:nowrap; } .pill.ok { background:#e3f4ea; color:#1f7a45; } .pill.gray { background:#eee; color:#888; } .pill.scrp { background:#f6e9eb; color:var(--brand); }
   .hint { font-size:13px; color:var(--mute); margin-top:14px; }
   @media (max-width:900px) {
     .app { grid-template-columns:1fr; grid-template-rows:auto 1fr; } aside { position:static; height:auto; flex-direction:row; flex-wrap:wrap; align-items:center; padding:10px 14px; gap:8px; }
@@ -111,10 +142,12 @@
 <aside>
   <div class="logo"><img src="/logo.png" alt=""><div><b>Moheda Bio</b><span>Skärmstyrning</span></div></div>
   <nav id="nav">
-    <button data-tab="screens"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Skärmar</button>
-    <button data-tab="items"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Afficher &amp; event</button>
-    <button data-tab="lists"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Prislistor</button>
+    <button data-tab="items"><span class="num">1</span>Innehåll</button>
+    <button data-tab="lists"><span class="num">2</span>Prislistor</button>
+    <button data-tab="schedule"><span class="num">3</span>Schema</button>
+    <button data-tab="screens"><span class="num">4</span>Skärmar</button>
   </nav>
+  <a class="navlink" href="/touch" target="_blank"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>Pekskärm (Pi) ↗</a>
   <div class="side-foot">
     <div id="status">Laddar…</div>
     <button id="chgPin" hidden>Byt pinkod</button>
@@ -136,9 +169,9 @@
 
 <script>
 let S = null;               // hela tillståndet
-let tab = (location.hash || '#screens').slice(1);
+let tab = (location.hash || '#items').slice(1);
 let curList = null;         // vald prislista
-let saveTimer = null;
+let saveTimer = null, myRev = -1;
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -155,8 +188,9 @@ function save() {
       const r = await fetch('/api/state', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(S) });
       if (r.status === 401) { location.reload(); return; }
       if (!r.ok) throw new Error();
+      myRev = (await r.json()).rev; S.rev = myRev; saveTimer = null;
       setStatus('✓ Sparat – skärmarna uppdateras', 'ok');
-    } catch { setStatus('Kunde inte spara!', 'err'); }
+    } catch { saveTimer = null; setStatus('Kunde inte spara!', 'err'); }
   }, 350);
 }
 
@@ -167,7 +201,7 @@ function setTab(t) {
   render();
 }
 $('#nav').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); });
-function render() { ({ screens: renderScreens, items: renderItems, lists: renderLists }[tab] || renderScreens)(); }
+function render() { ({ screens: renderScreens, items: renderItems, lists: renderLists, schedule: renderSchedule }[tab] || renderItems)(); }
 
 /* ---------- Skärmar ---------- */
 function entryInfo(p) {
@@ -185,7 +219,20 @@ function playlistHTML(n) {
   const inList = new Set(sc.playlist.map((p) => p.kind + p.id));
   const optItems = S.items.filter((x) => !inList.has('item' + x.id));
   const optLists = S.pricelists.filter((x) => !inList.has('list' + x.id));
-  return `${entries.length ? entries.map((e) => `<div class="pl-item">
+  const sched = sc.mode === 'schedule';
+  const modebar = `<div class="modebar"><label style="margin:0">Den här skärmen visar</label><select data-f="mode"><option value="manual" ${sched ? '' : 'selected'}>Min spellista (manuellt)</option><option value="schedule" ${sched ? 'selected' : ''}>Schemat</option></select></div>`;
+  const opts = `<div class="opts">
+              <div><label>Sekunder per bild</label><input type="number" min="3" max="300" data-f="interval" value="${sc.interval}"></div>
+              <div><label>Rotation</label><select data-f="rotation">
+                ${[[0, 'Ingen (stående skärm)'], [90, '90° medurs'], [270, '90° moturs'], [180, '180°']].map(([v, t]) => `<option value="${v}" ${+sc.rotation === v ? 'selected' : ''}>${t}</option>`).join('')}
+              </select></div>
+            </div>`;
+  if (sched) {
+    const now = schedActive(n);
+    return modebar + `<div class="empty" style="text-align:left">${now.length ? '<b>Visas just nu enligt schemat:</b><br>' + now.map((x) => '• ' + esc(x)).join('<br>') : 'Inget är schemalagt just nu – skärmen visar en välkomstbild.'}<br><a href="#schedule" onclick="setTab('schedule');return false" style="color:var(--brand);font-weight:600">Öppna schemat →</a></div>` + opts;
+  }
+  return modebar + `${entries.length ? entries.map((e) => `<div class="pl-item" data-dd="pl" data-i="${e.i}">
+                <span class="grip" title="Dra för att flytta">⠿</span>
                 <div class="thumb" style="${e.info.img ? `background-image:url('${esc(e.info.img)}')` : ''}">${e.info.img ? '' : e.info.icon}</div>
                 <div class="t"><b>${esc(e.info.title)}</b><small>${esc(e.info.sub)}</small></div>
                 <button class="icon" data-act="up" data-i="${e.i}" title="Flytta upp">↑</button>
@@ -197,23 +244,28 @@ function playlistHTML(n) {
               ${optItems.length ? `<optgroup label="Afficher & event">${optItems.map((x) => `<option value="item:${x.id}">${esc(x.title)}</option>`).join('')}</optgroup>` : ''}
               ${optLists.length ? `<optgroup label="Prislistor">${optLists.map((x) => `<option value="list:${x.id}">${esc(x.name)}</option>`).join('')}</optgroup>` : ''}
             </select>
-            <div class="opts">
-              <div><label>Sekunder per bild</label><input type="number" min="3" max="300" data-f="interval" value="${sc.interval}"></div>
-              <div><label>Rotation</label><select data-f="rotation">
-                ${[[0, 'Ingen (stående skärm)'], [90, '90° medurs'], [270, '90° moturs'], [180, '180°']].map(([v, t]) => `<option value="${v}" ${+sc.rotation === v ? 'selected' : ''}>${t}</option>`).join('')}
-              </select></div>
-            </div>`;
+            ${opts}`;
 }
 function refreshPlaylist(card) { card.querySelector('.playlist').innerHTML = playlistHTML(card.dataset.n); }
 
+function bo() { const st = S.settings = S.settings || {}; const b = st.blackout = st.blackout || {}; b.manual = b.manual || {}; b.auto = b.auto || { enabled: false, off: '23:00', on: '08:00' }; return b; }
+function blackBtn(n) { const on = bo().manual[n]; return `<button class="btn ${on ? 'gold' : 'ghost'} sm" data-act="black" data-n="${n}" style="flex:none;white-space:nowrap">${on ? '⏻ Tänd skärmen' : '⏻ Släck skärmen'}</button>`; }
+function blackAutoHTML() {
+  const a = bo().auto;
+  return `<div class="card" style="margin-bottom:22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap" id="autoBlack">
+    <label style="display:flex;gap:8px;align-items:center;margin:0;text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer"><input type="checkbox" data-bo="enabled" style="width:auto;margin:0" ${a.enabled ? 'checked' : ''}> Släck skärmarna automatiskt</label>
+    <span style="display:flex;gap:8px;align-items:center">kl <input type="time" data-bo="off" value="${esc(a.off)}" style="width:120px"> tänds igen kl <input type="time" data-bo="on" value="${esc(a.on)}" style="width:120px"></span>
+    <small style="color:var(--mute);flex:1;min-width:200px">Skärmarna blir svarta mellan de här tiderna varje dag. Du kan också släcka en skärm direkt med knappen på skärmkortet.</small></div>`;
+}
 function renderScreens() {
   const base = location.origin;
   $('#main').innerHTML = `
-    <h2>Skärmar</h2><p class="lead">Välj vad som ska visas på respektive skärm. Ändringar syns direkt på skärmarna.</p>
+    <h2>Skärmar</h2><p class="lead">Här ser du vad som visas på varje skärm. Välj per skärm om den ska visa din egen spellista eller följa schemat. I spellistan ändrar du ordning (dra eller pilar), tar bort med ✕ och ställer in tid per bild. Nytt innehåll lägger du till under <a href="#items" onclick="setTab('items');return false">1 Innehåll</a> eller planerar i <a href="#schedule" onclick="setTab('schedule');return false">3 Schema</a>. Ändringar syns direkt på skärmarna.</p>
+    ${blackAutoHTML()}
     <div class="screens">${['1', '2'].map((n) => {
       const sc = S.screens[n];
       return `<div class="card screen" data-n="${n}">
-        <div class="head"><input type="text" data-f="name" value="${esc(sc.name)}"></div>
+        <div class="head"><input type="text" data-f="name" value="${esc(sc.name)}">${blackBtn(n)}</div>
         <div class="body">
           <div class="preview"><iframe src="/skarm/${n}?preview=1" tabindex="-1"></iframe></div>
           <div class="playlist">
@@ -240,6 +292,7 @@ $('#main').addEventListener('click', (e) => {
     if (b.dataset.act === 'up') move(sc.playlist, i, -1);
     else if (b.dataset.act === 'down') move(sc.playlist, i, 1);
     else if (b.dataset.act === 'rm') sc.playlist.splice(i, 1);
+    else if (b.dataset.act === 'black') { const m = bo().manual, n = b.dataset.n; m[n] = !m[n]; b.outerHTML = blackBtn(n); save(); return; }
     else if (b.dataset.act === 'copy') { copyText(b.dataset.url).then((ok) => { b.textContent = ok ? 'Kopierad ✓' : 'Markera och kopiera själv'; setTimeout(() => b.textContent = 'Kopiera', 2000); }); return; }
     else return;
     save(); refreshPlaylist(card);
@@ -247,33 +300,120 @@ $('#main').addEventListener('click', (e) => {
 });
 $('#main').addEventListener('change', (e) => {
   const el = e.target, card = el.closest('.screen');
+  if (el.dataset.bo) { const a = bo().auto; a[el.dataset.bo] = el.type === 'checkbox' ? el.checked : el.value; save(); return; }
   if (card && tab === 'screens') {
     const sc = S.screens[card.dataset.n];
     if (el.dataset.act === 'add' && el.value) {
       const [k, id] = el.value.split(':'); sc.playlist.push({ kind: k, id }); save(); refreshPlaylist(card);
-    } else if (el.dataset.f) { sc[el.dataset.f] = el.dataset.f === 'name' ? el.value : +el.value; save(); }
+    } else if (el.dataset.f === 'mode') { sc.mode = el.value; save(); refreshPlaylist(card); }
+    else if (el.dataset.f) { sc[el.dataset.f] = el.dataset.f === 'name' ? el.value : +el.value; save(); }
   }
 });
 
 /* ---------- Afficher & event ---------- */
-function usedOn(id) { return Object.entries(S.screens).filter(([, s]) => s.playlist.some((p) => p.kind === 'item' && p.id === id)).map(([, s]) => s.name); }
+/* ---------- Schema ---------- */
+const ymd = (d) => d.toLocaleDateString('sv-SE');
+const hmin = (v) => { const [h, m] = v.split(':').map(Number); return h * 60 + (m || 0); };
+function schedMatch(e, n, now) {
+  const d = ymd(now); if ((e.start && d < e.start) || (e.end && d > e.end)) return false;
+  if (e.tFrom && e.tTo) { const m = now.getHours() * 60 + now.getMinutes(), a = hmin(e.tFrom), b = hmin(e.tTo); if (a <= b ? !(m >= a && m < b) : !(m >= a || m < b)) return false; }
+  return true;
+}
+function schedTitle(e) { const x = e.kind === 'item' ? S.items.find((i) => i.id === e.ref) : S.pricelists.find((p) => p.id === e.ref); return x ? (e.kind === 'item' ? x.title : x.name) : null; }
+function schedActive(n) { const now = new Date(); return (S.schedule || []).filter((e) => schedMatch(e, n, now)).map(schedTitle).filter(Boolean); }
+const fmtDay = (k) => new Date(k + 'T00:00').toLocaleDateString('sv-SE', { weekday: 'short', day: 'numeric', month: 'short' });
+function schedThumb(e) {
+  if (e.kind === 'item') { const it = S.items.find((x) => x.id === e.ref); return it && it.poster ? `style="background-image:url('/thumbs/${esc(it.poster)}')"` : ''; }
+  return '';
+}
+function renderSchedule() {
+  const sch = (S.schedule = S.schedule || []).filter((e) => schedTitle(e));
+  const t = ymd(new Date());
+  const sorted = sch.slice().sort((a, b) => (a.start || '').localeCompare(b.start || '') || (a.tFrom || '').localeCompare(b.tFrom || ''));
+  const now = sorted.filter((e) => e.start <= t && e.end >= t), soon = sorted.filter((e) => e.start > t), past = sorted.filter((e) => e.end < t).reverse();
+  const row = (e, state) => {
+    const days = e.start === e.end ? fmtDay(e.start) : fmtDay(e.start) + ' – ' + fmtDay(e.end);
+    const diff = Math.round((new Date(e.start + 'T00:00') - new Date(t + 'T00:00')) / 864e5);
+    const pill = state === 'now' ? '<span class="pill ok">Visas nu</span>' : state === 'soon' ? `<span class="pill">${diff === 1 ? 'Imorgon' : 'Om ' + diff + ' dagar'}</span>` : '<span class="pill gray">Avslutad</span>';
+    return `<div class="srow ${state === 'past' ? 'past' : ''}" data-e="${e.id}">
+      <div class="thumb" ${schedThumb(e)}>${e.kind === 'list' ? '≡' : ''}</div>
+      <div class="t"><b>${esc(schedTitle(e))}</b><small>${days} · ${e.tFrom && e.tTo ? e.tFrom + '–' + e.tTo : 'hela dagen'}</small></div>
+      ${pill}<button class="btn ghost sm" data-edit="${e.id}">Ändra</button></div>`;
+  };
+  const group = (title, arr, state) => arr.length ? `<h3 class="sect">${title}</h3>${arr.map((e) => row(e, state)).join('')}` : '';
+  $('#main').innerHTML = `
+    <div class="toolbar"><div><h2>Schema</h2><p class="lead">Här ser du vad som visas vilka dagar. Lägg in affischer och prislistor med datum och eventuella klockslag. Skärmar som är inställda på “Schemat” (under <a href="#screens" onclick="setTab('screens');return false">4 Skärmar</a>) visar innehållet här.</p></div><div class="sp"></div><button class="btn gold" id="schedNew">＋ Lägg in i schemat</button></div>
+    ${sch.length ? group('Visas nu', now, 'now') + group('Kommande', soon, 'soon') + group('Avslutade', past, 'past') : '<div class="empty card">Inget är schemalagt än. Klicka på “Lägg in i schemat” för att börja.</div>'}`;
+  $('#schedNew').onclick = () => openSchedDialog(null, t);
+  document.querySelectorAll('.srow').forEach((r) => r.onclick = () => openSchedDialog(S.schedule.find((e) => e.id === r.dataset.e)));
+}
+function openSchedDialog(existing, day) {
+  const f = $('#dlgForm');
+  if (!S.items.length && !S.pricelists.length) {
+    f.innerHTML = `<h3>Lägg in i schemat</h3><p class="lead">Du behöver skapa en affisch eller prislista först, under “1 Innehåll”.</p><div class="dlg-acts"><button type="button" class="btn gold" id="cancel">OK</button></div>`;
+    $('#cancel').onclick = () => $('#dlg').close(); $('#dlg').showModal(); return;
+  }
+  const e = existing ? { ...existing } : { id: uid(), kind: 'item', ref: '', start: day, end: day, tFrom: '', tTo: '' };
+  const cur = e.ref ? e.kind + ':' + e.ref : '';
+  f.innerHTML = `<h3>${existing ? 'Ändra i schemat' : 'Lägg in i schemat'}</h3>
+    <label>Vad ska visas?</label>
+    <select id="s-ref"><option value="">Välj affisch eller prislista…</option>
+      ${S.items.length ? `<optgroup label="Afficher & event">${S.items.map((x) => `<option value="item:${x.id}" ${cur === 'item:' + x.id ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}</optgroup>` : ''}
+      ${S.pricelists.length ? `<optgroup label="Prislistor">${S.pricelists.map((x) => `<option value="list:${x.id}" ${cur === 'list:' + x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>` : ''}</select>
+    <div class="row2"><div><label>Första dagen</label><input type="date" id="s-start" value="${esc(e.start)}"></div><div><label>Sista dagen</label><input type="date" id="s-end" value="${esc(e.end)}"></div></div>
+    <label>Klockslag (valfritt)</label>
+    <div class="row2"><div><small style="color:var(--mute)">Från</small><input type="time" id="s-tf" value="${esc(e.tFrom)}"></div><div><small style="color:var(--mute)">Till</small><input type="time" id="s-tt" value="${esc(e.tTo)}"></div></div>
+    <small style="color:var(--mute)">Lämna tomt för att visa hela dagen.</small>
+    <div id="s-err" style="color:var(--red);min-height:20px;margin-top:8px"></div>
+    <div class="dlg-acts" style="margin-top:8px">${existing ? '<button type="button" class="btn danger" id="s-del" style="margin-right:auto">Ta bort</button>' : ''}<button type="button" class="btn ghost" id="cancel">Avbryt</button><button type="submit" class="btn gold">Spara</button></div>`;
+  $('#cancel').onclick = () => $('#dlg').close();
+  if (existing) $('#s-del').onclick = () => { S.schedule = S.schedule.filter((x) => x.id !== e.id); save(); $('#dlg').close(); renderSchedule(); };
+  f.onsubmit = (ev) => {
+    ev.preventDefault();
+    const [kind, ref] = $('#s-ref').value.split(':');
+    const st = $('#s-start').value, en = $('#s-end').value || st, tf = $('#s-tf').value, tt = $('#s-tt').value, err = (t) => { $('#s-err').textContent = t; };
+    if (!ref) return err('Välj vad som ska visas.');
+    if (!st) return err('Välj första dagen.');
+    if (en < st) return err('Sista dagen kan inte vara före första dagen.');
+    if (!!tf !== !!tt) return err('Fyll i både “Från” och “Till”, eller lämna båda tomma.');
+    Object.assign(e, { kind, ref, start: st, end: en, tFrom: tf, tTo: tt });
+    S.schedule = S.schedule || [];
+    const i = S.schedule.findIndex((x) => x.id === e.id); if (i >= 0) S.schedule[i] = e; else S.schedule.push(e);
+    save(); $('#dlg').close();
+    renderSchedule();
+  };
+  $('#dlg').showModal();
+}
+
 
 function renderItems() {
+  const empty = !S.items.length && !S.pricelists.length;
   $('#main').innerHTML = `
-    <div class="toolbar"><div><h2>Afficher &amp; event</h2><p class="lead" style="margin:0">Ladda upp affisch, titel och pris. Lägg sedan till dem på en skärm under “Skärmar”.</p></div><div class="sp"></div><button class="btn gold" id="newItem">＋ Ny affisch</button></div>
-    ${S.items.length ? `<div class="grid">${S.items.map((it) => { const u = usedOn(it.id); return `<div class="tile">
+    <div class="toolbar"><div><h2>Innehåll</h2><p class="lead">Här skapar och ändrar du allt du kan visa – afficher, event och prislistor.</p></div><div class="sp"></div>
+      <button class="btn ghost" id="newList">＋ Ny prislista</button><button class="btn gold" id="newItem">＋ Ny affisch / event</button></div>
+    <ol class="steps"><li>Skapa en affisch eller prislista här</li><li>Lägg in den i <b>3 Schema</b> med datum</li><li>Välj <b>Schemat</b> eller din egen spellista under <b>4 Skärmar</b></li></ol>
+    ${empty ? '<div class="empty card">Inget innehåll än. Klicka på “Ny affisch / event” för att komma igång.</div>' : ''}
+    ${S.items.length ? `<h3 class="sect">Afficher &amp; event</h3><div class="grid">${S.items.map((it) => { return `<div class="tile">
       <div class="img" style="${it.poster ? `background-image:url('/uploads/${esc(it.poster)}')` : ''}">${it.poster ? '' : 'Ingen bild'}<span class="tag">${it.type === 'event' ? 'Event' : 'Film'}</span></div>
-      <div class="meta"><b>${esc(it.title)}</b>${it.subtitle ? `<small>${esc(it.subtitle)}</small>` : ''}${it.price ? `<div class="pr">${esc(it.price)}</div>` : ''}${u.length ? `<div class="used">● Visas på ${esc(u.join(', '))}</div>` : ''}</div>
-      <div class="acts"><button class="btn ghost sm" data-edit="${it.id}">Redigera</button><button class="btn danger sm" data-del="${it.id}">Ta bort</button></div></div>`; }).join('')}</div>`
-      : '<div class="empty card">Inga afficher än. Klicka på “Ny affisch” för att komma igång.</div>'}`;
+      <div class="meta"><b>${esc(it.title)}</b>${it.subtitle ? `<small>${esc(it.subtitle)}</small>` : ''}${it.price ? `<div class="pr">${esc(it.price)}</div>` : ''}</div>
+      <div class="acts" style="padding-top:0"><button class="btn ghost sm" data-edit="${it.id}">Redigera</button><button class="btn danger sm" data-del="${it.id}">Ta bort</button></div></div>`; }).join('')}</div>` : ''}
+    ${S.pricelists.length ? `<h3 class="sect">Prislistor</h3><div class="grid">${S.pricelists.map((pl) => { return `<div class="tile">
+      <div class="img pl">${esc(pl.name) || '(namnlös)'}</div>
+      <div class="meta"><small>${pl.sections.length} grupper · ${pl.sections.reduce((a, x) => a + x.rows.length, 0)} rader</small></div>
+      <div class="acts" style="padding-top:0"><button class="btn ghost sm" data-editlist="${pl.id}">Redigera</button></div></div>`; }).join('')}</div>` : ''}`;
   $('#newItem').onclick = () => openItemDialog();
+  $('#newList').onclick = () => {
+    const n = { id: uid(), name: 'Kiosken', sections: [{ title: 'Dryck', rows: [{ name: '', price: '', note: '' }] }] };
+    S.pricelists.push(n); curList = n.id; save(); setTab('lists');
+  };
   document.querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => openItemDialog(S.items.find((x) => x.id === b.dataset.edit)));
+  document.querySelectorAll('[data-editlist]').forEach((b) => b.onclick = () => { curList = b.dataset.editlist; setTab('lists'); });
   document.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => {
     const it = S.items.find((x) => x.id === b.dataset.del);
     if (!confirm(`Ta bort “${it.title}”? Den försvinner också från skärmarna.`)) return;
     S.items = S.items.filter((x) => x.id !== it.id);
     Object.values(S.screens).forEach((s) => s.playlist = s.playlist.filter((p) => !(p.kind === 'item' && p.id === it.id)));
-    save(); renderItems();
+    S.schedule = (S.schedule || []).filter((e) => !(e.kind === 'item' && e.ref === it.id)); save(); renderItems();
   });
 }
 
@@ -324,7 +464,7 @@ function renderLists() {
   if (!S.pricelists.find((x) => x.id === curList)) curList = S.pricelists[0]?.id || null;
   const pl = S.pricelists.find((x) => x.id === curList);
   $('#main').innerHTML = `
-    <h2>Prislistor</h2><p class="lead">Bygg en prislista här. Lägg sedan till den på en skärm under “Skärmar” – den uppdateras automatiskt när du ändrar.</p>
+    <h2>Prislistor</h2><p class="lead">Bygg och ändra prislistor här. Lägg sedan in den i <a href="#schedule" onclick="setTab('schedule');return false">3 Schema</a>. Skärmarna uppdateras automatiskt när du ändrar.</p>
     <div class="pls">
       <div class="pl-nav">${S.pricelists.map((x) => `<button class="it ${x.id === curList ? 'on' : ''}" data-sel="${x.id}">${esc(x.name) || '(namnlös)'}</button>`).join('')}
         <button class="btn gold" id="newList" style="width:100%">＋ Ny prislista</button></div>
@@ -339,21 +479,19 @@ function renderLists() {
 }
 
 function editorHTML(pl) {
-  const usedBy = Object.values(S.screens).filter((s) => s.playlist.some((p) => p.kind === 'list' && p.id === pl.id)).map((s) => s.name);
-  return `<div class="card">
-    <div class="row2" style="grid-template-columns:1fr auto;align-items:end"><div><label style="margin-top:0">Rubrik på skärmen</label><input type="text" data-pl="name" value="${esc(pl.name)}"></div>
-    <button class="btn danger" id="delList">Ta bort lista</button></div>
-    <div class="hint" style="margin-top:8px">${usedBy.length ? '● Visas just nu på ' + esc(usedBy.join(' och ')) : 'Visas inte på någon skärm än – lägg till den under “Skärmar”.'}</div>
-    ${pl.sections.map((s, si) => `<div class="section" data-si="${si}">
-      <div class="sh"><input type="text" data-sec="title" placeholder="Avdelning (t.ex. Popcorn, Dryck, Godis)" value="${esc(s.title)}">
-        <button class="icon" data-a="sup" title="Flytta upp">↑</button><button class="icon" data-a="sdown" title="Flytta ned">↓</button><button class="icon" data-a="sdel" title="Ta bort avdelning">✕</button></div>
-      ${s.rows.map((r, ri) => `<div class="prow" data-ri="${ri}">
+  return `<div class="paper">
+    <div class="title" style="display:flex;gap:10px;align-items:center"><input type="text" data-pl="name" value="${esc(pl.name)}" placeholder="Rubrik (t.ex. Kiosken)"><button class="btn danger sm" id="delList" style="flex:none">Ta bort lista</button></div>
+    <div class="howto">Skriv <b>produkt</b> och <b>pris</b> på varje rad. Tryck <b>Enter</b> i prisfältet för en ny rad. Tomma rader visas inte på skärmen.</div>
+    ${pl.sections.map((s, si) => `<div class="section card" data-si="${si}" data-dd="sec">
+      <div class="sh"><span class="grip" title="Dra för att flytta gruppen">⠿</span><input type="text" data-sec="title" placeholder="Grupp (t.ex. Popcorn, Dryck, Godis)" value="${esc(s.title)}">
+        <button class="icon" data-a="sup" title="Flytta gruppen upp">↑</button><button class="icon" data-a="sdown" title="Flytta gruppen ned">↓</button><button class="icon" data-a="sdel" title="Ta bort gruppen">✕</button></div>
+      ${s.rows.map((r, ri) => `<div class="prow" data-ri="${ri}" data-dd="row">
         <input type="text" data-row="name" placeholder="Produkt" value="${esc(r.name)}">
         <input type="text" data-row="price" placeholder="Pris" value="${esc(r.price)}">
-        <div class="ctl"><button class="icon" data-a="rup">↑</button><button class="icon" data-a="rdown">↓</button><button class="icon" data-a="rdel">✕</button></div>
-        <div class="note"><input type="text" data-row="note" placeholder="Beskrivning / storlek (valfritt)" value="${esc(r.note || '')}"></div></div>`).join('')}
-      <button class="btn ghost sm" data-a="radd" style="margin-top:10px">＋ Ny rad</button></div>`).join('')}
-    <button class="btn ghost" id="addSec" style="margin-top:16px">＋ Ny avdelning</button></div>`;
+        <div class="ctl"><span class="grip" title="Dra för att flytta raden">⠿</span><button class="icon" data-a="note" title="Lägg till beskrivning">✎</button><button class="icon" data-a="rup" title="Flytta upp">↑</button><button class="icon" data-a="rdown" title="Flytta ned">↓</button><button class="icon" data-a="rdel" title="Ta bort raden">✕</button></div>
+        <div class="note ${r.note ? '' : 'hid'}"><input type="text" data-row="note" placeholder="Beskrivning, t.ex. Inkl. 33cl dricka" value="${esc(r.note || '')}"></div></div>`).join('')}
+      <button class="addrow" data-a="radd">＋ Ny rad</button></div>`).join('')}
+    <button class="btn ghost" id="addSec" style="margin-top:16px">＋ Ny grupp</button></div>`;
 }
 
 function bindEditor(pl) {
@@ -362,23 +500,34 @@ function bindEditor(pl) {
     if (!confirm(`Ta bort prislistan “${pl.name}”?`)) return;
     S.pricelists = S.pricelists.filter((x) => x.id !== pl.id);
     Object.values(S.screens).forEach((s) => s.playlist = s.playlist.filter((p) => !(p.kind === 'list' && p.id === pl.id)));
+    S.schedule = (S.schedule || []).filter((e) => !(e.kind === 'list' && e.ref === pl.id));
     save(); renderLists();
   };
   $('#addSec').onclick = () => { pl.sections.push({ title: '', rows: [{ name: '', price: '', note: '' }] }); save(); renderLists(); };
   root.oninput = (e) => {
     const el = e.target, sec = el.closest('.section');
-    if (el.dataset.pl) { pl[el.dataset.pl] = el.value; const nb = $(`[data-sel="${pl.id}"]`); if (nb) nb.textContent = el.value || '(namnlös)'; }
+    if (el.dataset.pl) { pl[el.dataset.pl] = el.value; const nb = el.dataset.pl !== 'name' ? null : $(`[data-sel="${pl.id}"]`); if (nb) nb.textContent = el.value || '(namnlös)'; }
     else if (el.dataset.sec) pl.sections[+sec.dataset.si][el.dataset.sec] = el.value;
     else if (el.dataset.row) pl.sections[+sec.dataset.si].rows[+el.closest('.prow').dataset.ri][el.dataset.row] = el.value;
     else return;
     save();
   };
+  root.onkeydown = (e) => {
+    const el = e.target; if (e.key !== 'Enter' || !el.dataset || !el.dataset.row) return;
+    e.preventDefault();
+    const row = el.closest('.prow'), sec = el.closest('.section'), si = +sec.dataset.si, ri = +row.dataset.ri;
+    if (el.dataset.row === 'name') { row.querySelector('[data-row=price]').focus(); return; }
+    const rows = pl.sections[si].rows;
+    if (rows[ri + 1]) { sec.querySelectorAll('.prow')[ri + 1].querySelector('input').focus(); return; }
+    rows.push({ name: '', price: '', note: '' }); save(); renderLists(); document.querySelectorAll(`.section[data-si="${si}"] .prow`)[ri + 1]?.querySelector('input').focus();
+  };
   root.onclick = (e) => {
     const b = e.target.closest('[data-a]'); if (!b) return;
+    if (b.dataset.a === 'note') { const n = b.closest('.prow').querySelector('.note'); n.classList.toggle('hid'); if (!n.classList.contains('hid')) n.querySelector('input').focus(); return; }
     const sec = b.closest('.section'), si = sec ? +sec.dataset.si : -1, row = b.closest('.prow'), ri = row ? +row.dataset.ri : -1;
     const a = b.dataset.a;
     if (a === 'sup') move(pl.sections, si, -1); else if (a === 'sdown') move(pl.sections, si, 1);
-    else if (a === 'sdel') { if (!confirm('Ta bort hela avdelningen?')) return; pl.sections.splice(si, 1); }
+    else if (a === 'sdel') { if (!confirm('Ta bort hela gruppen?')) return; pl.sections.splice(si, 1); }
     else if (a === 'radd') pl.sections[si].rows.push({ name: '', price: '', note: '' });
     else if (a === 'rup') move(pl.sections[si].rows, ri, -1); else if (a === 'rdown') move(pl.sections[si].rows, ri, 1);
     else if (a === 'rdel') pl.sections[si].rows.splice(ri, 1);
@@ -387,6 +536,56 @@ function bindEditor(pl) {
     if (a === 'radd') { const rows = document.querySelectorAll(`.section[data-si="${si}"] .prow`); rows[rows.length - 1]?.querySelector('input').focus(); }
   };
 }
+
+/* ---------- Dra och släpp ---------- */
+(function () {
+  const main = $('#main'); let drag = null;
+  const clear = () => main.querySelectorAll('.drop-before,.drop-after,.drop-into').forEach((x) => x.classList.remove('drop-before', 'drop-after', 'drop-into'));
+  const place = (arr, from, to, before) => { const [it] = arr.splice(from, 1); let ti = to + (before ? 0 : 1); if (from < ti) ti--; arr.splice(ti, 0, it); };
+  main.addEventListener('mousedown', (e) => { const g = e.target.closest('.grip'); const el = g && g.closest('[data-dd]'); if (el) el.draggable = true; });
+  main.addEventListener('mouseup', () => main.querySelectorAll('[draggable=true]').forEach((x) => { x.draggable = false; }));
+  main.addEventListener('dragstart', (e) => {
+    const el = e.target.closest ? e.target.closest('[data-dd]') : null;
+    if (!el || !el.draggable) return;
+    drag = { kind: el.dataset.dd, el }; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'x');
+    setTimeout(() => el.classList.add('dragging'), 0);
+  });
+  main.addEventListener('dragover', (e) => {
+    if (!drag) return;
+    const t = e.target.closest(`[data-dd="${drag.kind}"]`);
+    clear();
+    if (t && t !== drag.el && !drag.el.contains(t)) {
+      const r = t.getBoundingClientRect(); drag.t = t; drag.into = null; drag.before = e.clientY < r.top + r.height / 2;
+      t.classList.add(drag.before ? 'drop-before' : 'drop-after'); e.preventDefault();
+    } else if (drag.kind === 'row' && !t) {
+      const sec = e.target.closest('.section');
+      if (sec) { drag.t = null; drag.into = sec; sec.classList.add('drop-into'); e.preventDefault(); }
+    }
+  });
+  main.addEventListener('drop', (e) => {
+    if (!drag) return; e.preventDefault();
+    const { kind, el, t, before, into } = drag; clear();
+    if (kind === 'pl' && t) {
+      const card = el.closest('.screen'); if (!card || t.closest('.screen') !== card) return;
+      place(S.screens[card.dataset.n].playlist, +el.dataset.i, +t.dataset.i, before); save(); refreshPlaylist(card);
+    } else if (kind === 'sec' && t) {
+      const pl = S.pricelists.find((x) => x.id === curList); if (!pl) return;
+      place(pl.sections, +el.dataset.si, +t.dataset.si, before); save(); renderLists();
+    } else if (kind === 'row') {
+      const pl = S.pricelists.find((x) => x.id === curList); if (!pl) return;
+      const si = +el.closest('.section').dataset.si, ri = +el.dataset.ri;
+      if (t) {
+        const si2 = +t.closest('.section').dataset.si, ri2 = +t.dataset.ri;
+        if (si === si2) place(pl.sections[si].rows, ri, ri2, before);
+        else { const [row] = pl.sections[si].rows.splice(ri, 1); pl.sections[si2].rows.splice(ri2 + (before ? 0 : 1), 0, row); }
+      } else if (into) {
+        const si2 = +into.dataset.si, [row] = pl.sections[si].rows.splice(ri, 1); pl.sections[si2].rows.push(row);
+      } else return;
+      save(); renderLists();
+    }
+  });
+  main.addEventListener('dragend', () => { clear(); main.querySelectorAll('.dragging').forEach((x) => x.classList.remove('dragging')); main.querySelectorAll('[draggable=true]').forEach((x) => { x.draggable = false; }); drag = null; });
+})();
 
 /* ---------- Inloggning & start ---------- */
 async function ensureLogin() {
@@ -410,14 +609,25 @@ $('#chgPin').onclick = async () => {
   const r = await fetch('/api/pin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin }) });
   alert(r.ok ? 'Pinkoden är ändrad.' : (await r.json()).error);
 };
+
+/* Hämta ändringar som gjorts från andra enheter (t.ex. pekskärmen) */
+function connectSync() {
+  const es = new EventSource('/events');
+  es.onmessage = async (e) => {
+    if (+e.data === myRev) return;
+    const busy = saveTimer || $('#dlg').open || document.activeElement?.matches?.('input,select,textarea');
+    if (busy) { setTimeout(() => es.onmessage(e), 2500); return; }
+    try { S = await (await fetch('/api/state', { cache: 'no-store' })).json(); myRev = S.rev; render(); } catch {}
+  };
+}
 (async () => {
   try {
     await ensureLogin();
     $('#logout').hidden = false; $('#chgPin').hidden = false;
-    S = await (await fetch('/api/state')).json();
+    S = await (await fetch('/api/state')).json(); myRev = S.rev; connectSync();
     setStatus('Ansluten', 'ok');
   } catch { setStatus('Ingen kontakt med servern', 'err'); return; }
-  setTab(['screens', 'items', 'lists'].includes(tab) ? tab : 'screens');
+  setTab(['screens', 'items', 'lists', 'schedule'].includes(tab) ? tab : 'items');
 })();
 </script>
 </body>

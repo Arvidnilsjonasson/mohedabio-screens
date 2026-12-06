@@ -1,9 +1,28 @@
 {
-  "rev": 33,
+  "rev": 226,
   "settings": {
-    "cinema": "Moheda Bio"
+    "cinema": "Moheda Bio",
+    "blackout": {
+      "manual": {
+        "1": false,
+        "2": false
+      },
+      "auto": {
+        "enabled": false,
+        "off": "18:00",
+        "on": "21:00"
+      }
+    }
   },
   "items": [
+    {
+      "id": "13uthvxr",
+      "type": "film",
+      "title": "Focker in Law",
+      "subtitle": "",
+      "price": "120",
+      "poster": "472611421eadd598.jpg"
+    },
     {
       "id": "yvb78w54",
       "type": "film",
@@ -42,12 +61,12 @@
           "title": "Dryck",
           "rows": [
             {
-              "name": "Läsk 33 cl",
-              "price": "35 kr"
-            },
-            {
               "name": "Ahlgrens Bilar",
               "price": "25 kr"
+            },
+            {
+              "name": "Läsk 33 cl",
+              "price": "35 kr"
             },
             {
               "name": "Gott o Blandat",
@@ -62,30 +81,109 @@
           ]
         }
       ]
+    },
+    {
+      "id": "w1f9yq5a",
+      "name": "Prislista",
+      "sections": [
+        {
+          "title": "Popcorn",
+          "rows": [
+            {
+              "name": "Liten Popcorn",
+              "price": "35 kr",
+              "note": "inkl. 1st 33cl dricka"
+            },
+            {
+              "name": "Mellan Popcorn",
+              "price": "50 kr",
+              "note": "Inkl. 1st 33cl Dricka"
+            },
+            {
+              "name": "Stor Popcorn",
+              "price": "70 kr",
+              "note": "Inkl. 2st 33cl Dricka"
+            }
+          ]
+        },
+        {
+          "title": "Godis",
+          "rows": [
+            {
+              "name": "Läkerol",
+              "price": "10 kr",
+              "note": ""
+            },
+            {
+              "name": "Haribo Rulle",
+              "price": "15 kr",
+              "note": ""
+            },
+            {
+              "name": "Mentos",
+              "price": "15 kr",
+              "note": ""
+            },
+            {
+              "name": "Gott o Blandat",
+              "price": "25 kr",
+              "note": ""
+            },
+            {
+              "name": "Ahlgrens Bilar",
+              "price": "25 kr",
+              "note": ""
+            }
+          ]
+        }
+      ]
     }
   ],
   "screens": {
     "1": {
       "name": "Skärm 1",
-      "rotation": 90,
+      "rotation": 0,
       "interval": 6,
-      "playlist": [
-        {
-          "kind": "item",
-          "id": "yvb78w54"
-        }
-      ]
+      "playlist": [],
+      "mode": "schedule"
     },
     "2": {
       "name": "Skärm 2",
-      "rotation": 90,
+      "rotation": 0,
       "interval": 6,
       "playlist": [
         {
           "kind": "list",
-          "id": "p1"
+          "id": "w1f9yq5a"
         }
-      ]
+      ],
+      "mode": "manual"
     }
-  }
+  },
+  "schedule": [
+    {
+      "id": "dr7wwoyj",
+      "kind": "item",
+      "ref": "yvb78w54",
+      "screens": [
+        "1"
+      ],
+      "start": "2026-12-05",
+      "end": "2026-12-20",
+      "tFrom": "",
+      "tTo": ""
+    },
+    {
+      "id": "pvjbvnai",
+      "kind": "item",
+      "ref": "13uthvxr",
+      "screens": [
+        "1"
+      ],
+      "start": "2026-12-05",
+      "end": "2026-12-13",
+      "tFrom": "",
+      "tTo": ""
+    }
+  ]
 }

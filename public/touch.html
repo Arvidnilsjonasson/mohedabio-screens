@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Pekskärm – Moheda Bio</title>
+<link rel="icon" href="/logo.png">
+<!-- Medvetet lätt sida: inga externa typsnitt, inga oskärpor/stora skuggor, miniatyrbilder och uppdatering på plats (för Raspberry Pi 3). -->
+<style>
+  :root { --gold:#c9a45c; --cream:#f3ece0; --muted:#a79f92; --ink:#0f0c0b; --card:#1b1512; --wine:#5a0a17; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html { font-size:clamp(12px, min(1.9vw, 3.2vh), 26px); }
+  html, body { height:100%; background:var(--ink); color:var(--cream); overflow:hidden; overscroll-behavior:none; }
+  body { font-family:"Helvetica Neue", Helvetica, Arial, "Noto Sans", "DejaVu Sans", sans-serif; -webkit-user-select:none; user-select:none; touch-action:manipulation; display:flex; flex-direction:column; }
+  [hidden] { display:none !important; }
+  button { font:inherit; color:inherit; border:0; background:none; cursor:pointer; }
+
+  header { flex:none; display:flex; align-items:center; padding:.6rem .9rem; background:var(--wine); border-bottom:.18rem solid var(--gold); }
+  header > * + * { margin-left:.8rem; }
+  header .logo { height:3.2rem; width:3.2rem; flex:none; }
+  .seg { flex:1; display:flex; max-width:34rem; margin:0 auto; }
+  .seg button { flex:1; min-height:3.4rem; border-radius:.8rem; background:rgba(0,0,0,.35); border:.12rem solid rgba(243,236,224,.2); font-weight:700; font-size:1.15rem; }
+  .seg button + button { margin-left:.5rem; }
+  .seg button.on { background:var(--gold); color:#22150a; border-color:var(--gold); }
+  .clear { min-height:3.4rem; padding:0 1rem; border-radius:.8rem; background:rgba(0,0,0,.35); border:.12rem solid rgba(243,236,224,.2); font-weight:600; font-size:1rem; flex:none; }
+  .clear.arm { background:#a3201f; border-color:#ff9c8a; }
+  #clock { font-size:2.1rem; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; flex:none; min-width:5.2rem; text-align:right; }
+
+  #body { flex:1; min-height:0; display:flex; }
+  #body > main { flex:1; min-width:0; }
+  #scroller { display:none; }
+  main { min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:1rem 1rem 2rem; background:#14100e; }
+  h2 { font-size:1.05rem; letter-spacing:.28em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:.3rem 0 .8rem; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(10.5rem, 1fr)); grid-gap:.9rem; margin-bottom:1.4rem; }
+
+  /* Rutor: höjden sätts med padding (fungerar även i äldre Chromium) */
+  .tile { position:relative; border-radius:.9rem; overflow:hidden; background:var(--card); contain:layout paint; }
+  .tile::before { content:''; display:block; padding-top:133%; }
+  .tile:active { opacity:.7; }
+  .tile img { position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; }
+  .tile.list { background:#3a0912; }
+  .tile .shade { position:absolute; top:0; left:0; right:0; bottom:0; background:linear-gradient(180deg, rgba(0,0,0,.3) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,.85) 100%); }
+  .tile .ring { position:absolute; top:0; left:0; right:0; bottom:0; border:.22rem solid var(--gold); border-radius:.9rem; display:none; }
+  .tile.on .ring { display:block; }
+  .tile .info { position:absolute; left:0; right:0; bottom:0; padding:.6rem .75rem .7rem; }
+  .tile .t { font-weight:700; font-size:1.05rem; line-height:1.15; max-height:2.4em; overflow:hidden; }
+  .tile .p { color:var(--gold); font-weight:700; margin-top:.2rem; font-size:1rem; }
+  .tile .glyph { position:absolute; top:3.2rem; left:.9rem; font-size:3.2rem; line-height:1; color:var(--gold); }
+  .chips { position:absolute; top:.55rem; right:.55rem; }
+  .chip { display:inline-block; width:1.9rem; height:1.9rem; line-height:1.9rem; margin-left:.35rem; border-radius:50%; text-align:center; font-weight:800; font-size:1rem; background:rgba(0,0,0,.65); color:rgba(243,236,224,.5); border:.1rem solid rgba(243,236,224,.3); }
+  .chip.on { background:var(--gold); color:#22150a; border-color:var(--gold); }
+  .check { position:absolute; top:.55rem; left:.55rem; width:2rem; height:2rem; line-height:2rem; text-align:center; border-radius:50%; background:var(--gold); color:#22150a; font-weight:900; font-size:1.15rem; display:none; }
+  .tile.on .check { display:block; }
+  .empty { padding:3rem 1rem; text-align:center; color:var(--muted); font-size:1.1rem; line-height:1.5; }
+
+  #black { position:fixed; top:0; left:0; right:0; bottom:0; background:#000; z-index:100; cursor:none; }
+  #toast { position:fixed; left:50%; bottom:1.2rem; background:var(--gold); color:#22150a; font-weight:700; padding:.8rem 1.4rem; border-radius:99px; z-index:20; font-size:1.1rem; max-width:90vw; text-align:center; opacity:0; transform:translate(-50%, 0); pointer-events:none; transition:opacity .2s; }
+  #toast.show { opacity:1; }
+  #toast.err { background:#a3201f; color:#fff; }
+
+  #login { position:fixed; top:0; left:0; right:0; bottom:0; z-index:30; background:#1a0c0f; display:flex; align-items:center; justify-content:center; padding:1rem; }
+  #login .left { text-align:center; margin-right:3rem; }
+  #login img { width:6.5rem; height:6.5rem; }
+  #login h1 { font-size:1.8rem; margin-top:.6rem; letter-spacing:.06em; }
+  #dots { margin:1rem 0 .4rem; min-height:1.6rem; }
+  #dots i { display:inline-block; width:1.2rem; height:1.2rem; margin:0 .35rem; border-radius:50%; background:var(--gold); }
+  #loginMsg { color:var(--muted); min-height:1.6rem; font-size:1.05rem; max-width:18rem; }
+  #loginMsg.err { color:#ff9c8a; }
+  .pad { display:grid; grid-template-columns:repeat(3, 4.4rem); grid-gap:.7rem; }
+  .pad button { height:4.4rem; border-radius:50%; background:rgba(243,236,224,.1); font-size:1.8rem; font-weight:600; }
+  .pad button:active { background:var(--gold); color:#22150a; }
+  .pad .ok { background:var(--gold); color:#22150a; font-size:1.3rem; font-weight:800; }
+  @media (orientation:portrait) { #login { flex-direction:column; } #login .left { margin:0 0 1.2rem; } }
+
+  /* ===== Kompakt läge: små skärmar (t.ex. 3,5" 480x320, ofta resistiv touch) ===== */
+  @media (max-width:660px), (max-height:420px) {
+    html { font-size:clamp(13px, 2.9vw, 17px); }
+    header { padding:.35rem .5rem; border-bottom-width:.14rem; }
+    header > * + * { margin-left:.4rem; }
+    header .logo { display:none; }
+    .seg button { min-height:3rem; font-size:1rem; border-radius:.5rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:0 .3rem; }
+    .seg button + button { margin-left:.3rem; }
+    .clear { min-height:3rem; padding:0 .7rem; font-size:.95rem; border-radius:.5rem; }
+    .clear.arm { font-size:.8rem; max-width:6.5rem; line-height:1.1; }
+    #blackBtn { padding:0 .55rem; }
+    #clock { font-size:1.35rem; min-width:3.6rem; }
+
+    main { padding:.5rem .5rem 1rem; }
+    h2 { font-size:.8rem; letter-spacing:.2em; margin:.1rem 0 .4rem; }
+    .grid { grid-template-columns:1fr; grid-gap:.4rem; margin-bottom:.8rem; }
+
+    /* rutor blir listrader */
+    .tile { display:flex; align-items:center; height:4rem; border-radius:.5rem; }
+    .tile::before { display:none; }
+    .tile.on { background:#2e2410; }
+    .tile .ring { border-width:.18rem; border-radius:.5rem; }
+    .tile .shade, .tile .check { display:none !important; }
+    .tile img { position:static; order:1; flex:none; width:2.7rem; height:3.4rem; margin-left:.3rem; border-radius:.3rem; }
+    .tile .glyph { position:static; order:1; flex:none; width:2.7rem; margin-left:.3rem; font-size:2rem; text-align:center; }
+    .tile .info { position:static; order:2; flex:1; min-width:0; padding:0 .6rem; }
+    .tile .t { font-size:1.05rem; max-height:none; white-space:nowrap; text-overflow:ellipsis; }
+    .tile .p { margin-top:.1rem; font-size:.9rem; }
+    .chips { position:static; order:3; flex:none; margin-right:.4rem; }
+    .chip { width:2.1rem; height:2.1rem; line-height:2.1rem; font-size:1rem; }
+
+    /* bläddringsknappar (resistiv touch kan ofta inte svepa) */
+    #scroller { display:flex; flex-direction:column; flex:none; width:3.2rem; padding:.5rem .5rem .5rem 0; }
+    #scroller button { flex:1; border-radius:.5rem; background:rgba(243,236,224,.12); font-size:1.3rem; color:var(--gold); }
+    #scroller button + button { margin-top:.4rem; }
+    #scroller button:active { background:var(--gold); color:#22150a; }
+    #scroller button.dim { opacity:.25; }
+
+    #toast { bottom:.5rem; font-size:.95rem; padding:.5rem 1rem; }
+    #login .left { margin-right:1.2rem; }
+    #login img { width:3.8rem; height:3.8rem; }
+    #login h1 { font-size:1.1rem; margin-top:.3rem; }
+    #dots { margin:.5rem 0 .2rem; min-height:1.2rem; } #dots i { width:.9rem; height:.9rem; margin:0 .25rem; }
+    #loginMsg { font-size:.85rem; max-width:11rem; min-height:1.2rem; }
+    .pad { grid-template-columns:repeat(3, 3.5rem); grid-gap:.45rem; }
+    .pad button { height:3.5rem; font-size:1.4rem; }
+    .pad .ok { font-size:1.1rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" src="/logo.png" alt="">
+  <div class="seg" id="seg">
+    <button data-t="1">Skärm 1</button>
+    <button data-t="2">Skärm 2</button>
+    <button data-t="both">Båda</button>
+  </div>
+  <button class="clear" id="clear">Rensa</button>
+  <button class="clear" id="blackBtn">Svart</button>
+  <div id="clock"></div>
+</header>
+<div id="body"><main id="main"></main><div id="scroller"><button data-s="-1" aria-label="Upp">▲</button><button data-s="1" aria-label="Ned">▼</button></div></div>
+<div id="toast"></div>
+<div id="black" hidden></div>
+
+<div id="login" hidden>
+  <div class="left"><img src="/logo.png" alt=""><h1>MOHEDA BIO</h1><div id="dots"></div><div id="loginMsg">Ange pinkod</div></div>
+  <div class="pad" id="pad"></div>
+</div>
+
+<script>
+var $ = function (s) { return document.querySelector(s); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var S = null, myRev = -1, target = '1', armTimer = null, toastTimer = null, gridSig = '';
+try { target = localStorage.getItem('touchTarget') || '1'; } catch (e) {}
+
+function toast(msg, err) {
+  var t = $('#toast'); t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.className = ''; }, 2200);
+}
+function targets() { return target === 'both' ? ['1', '2'] : [target]; }
+function inSched(e, n) {
+  var now = new Date(), d = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+  if ((e.start && d < e.start) || (e.end && d > e.end)) return false;
+  if (e.tFrom && e.tTo) {
+    var hm = function (v) { var p = v.split(':'); return +p[0] * 60 + (+p[1] || 0); };
+    var m = now.getHours() * 60 + now.getMinutes(), a = hm(e.tFrom), b = hm(e.tTo);
+    if (a <= b ? !(m >= a && m < b) : !(m >= a || m < b)) return false;
+  }
+  return true;
+}
+function bySchedule(st, n) { return st.screens[n].mode === 'schedule'; }
+function has(st, n, kind, id) {
+  if (bySchedule(st, n)) return (st.schedule || []).some(function (e) { return e.kind === kind && e.ref === id && inSched(e, n); });
+  return st.screens[n].playlist.some(function (p) { return p.kind === kind && p.id === id; });
+}
+function screenName(n) { return (S.screens[n] && S.screens[n].name) || 'Skärm ' + n; }
+
+function fetchState() {
+  return fetch('/api/state', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) { S = d; myRev = d.rev; return d; });
+}
+
+/* ---------- Rendering ----------
+   build() skapar rutnätet bara när innehållet ändrats; update() byter enbart markeringar,
+   så bilderna ritas inte om vid varje tryck. */
+function build() {
+  var sig = JSON.stringify([S.items.map(function (i) { return [i.id, i.title, i.price, i.poster]; }), S.pricelists.map(function (p) { return [p.id, p.name]; })]);
+  if (sig === gridSig) return; gridSig = sig;
+  var chips = '<div class="chips"><span class="chip">1</span><span class="chip">2</span></div><div class="check">✓</div><div class="ring"></div>';
+  var items = S.items.map(function (it) {
+    return '<div class="tile" role="button" data-k="item" data-id="' + esc(it.id) + '">' +
+      (it.poster ? '<img src="/thumbs/' + esc(it.poster) + '" alt="" decoding="async">' : '') +
+      '<div class="shade"></div>' + chips + '<div class="info"><div class="t">' + esc(it.title) + '</div>' + (it.price ? '<div class="p">' + esc(it.price) + '</div>' : '') + '</div></div>';
+  }).join('');
+  var lists = S.pricelists.map(function (pl) {
+    return '<div class="tile list" role="button" data-k="list" data-id="' + esc(pl.id) + '"><div class="glyph">☰</div><div class="shade"></div>' + chips +
+      '<div class="info"><div class="t">' + esc(pl.name) + '</div><div class="p">Prislista</div></div></div>';
+  }).join('');
+  $('#main').innerHTML = (items ? '<h2>Afficher &amp; event</h2><div class="grid">' + items + '</div>' : '') +
+    (lists ? '<h2>Prislistor</h2><div class="grid">' + lists + '</div>' : '') +
+    (!items && !lists ? '<div class="empty">Inget innehåll än.<br>Lägg till afficher och prislistor i kontrollpanelen.</div>' : '');
+}
+
+function update() {
+  var tg = targets();
+  Array.prototype.forEach.call(document.querySelectorAll('#seg button'), function (b) {
+    b.classList.toggle('on', b.dataset.t === target);
+    if (b.dataset.t !== 'both') b.textContent = screenName(b.dataset.t);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (t) {
+    var k = t.dataset.k, id = t.dataset.id;
+    t.classList.toggle('on', tg.every(function (n) { return has(S, n, k, id); }));
+    var c = t.querySelectorAll('.chip');
+    c[0].classList.toggle('on', has(S, '1', k, id)); c[1].classList.toggle('on', has(S, '2', k, id));
+  });
+}
+function render() { build(); update(); scrollState(); }
+
+/* ---------- Åtgärder ---------- */
+function save(st) {
+  return fetch('/api/state', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(st) }).then(function (r) {
+    if (r.status === 401) { showLogin(); throw new Error('login'); }
+    if (!r.ok) throw new Error('save');
+    return r.json();
+  }).then(function (j) { myRev = j.rev; S.rev = j.rev; });
+}
+function apply(st, tg, kind, id, add) {
+  tg.forEach(function (n) {
+    var pl = st.screens[n].playlist, i = pl.findIndex(function (p) { return p.kind === kind && p.id === id; });
+    if (add && i < 0) pl.push({ kind: kind, id: id }); else if (!add && i >= 0) pl.splice(i, 1);
+  });
+}
+var busy = Promise.resolve();
+function toggle(kind, id) {
+  var tg = targets().filter(function (n) { return !bySchedule(S, n); });
+  if (!tg.length) { toast('Skärmen följer schemat – ändra under Skärmar i kontrollpanelen', true); return; }
+  var tg0 = tg, add = !tg.every(function (n) { return has(S, n, kind, id); });
+  apply(S, tg, kind, id, add); update();                       // direkt respons på skärmen
+  var names = tg.map(screenName).join(' och ');
+  busy = busy.then(function () {
+    return fetchState().then(function (fresh) {                 // färsk data så inget skrivs över
+      apply(fresh, tg, kind, id, add); S = fresh; return save(fresh);
+    });
+  }).then(function () { update(); toast(add ? 'Visas nu på ' + names : 'Borttagen från ' + names); })
+    .catch(function (e) { if (e.message !== 'login') { toast('Kunde inte spara – försök igen', true); fetchState().then(render); } });
+}
+
+$('#main').addEventListener('click', function (e) { var t = e.target.closest('.tile'); if (t) toggle(t.dataset.k, t.dataset.id); });
+$('#seg').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  target = b.dataset.t; try { localStorage.setItem('touchTarget', target); } catch (x) {}
+  disarm(); update();
+});
+
+function disarm() { clearTimeout(armTimer); var c = $('#clear'); c.classList.remove('arm'); c.textContent = 'Rensa'; }
+$('#clear').addEventListener('click', function () {
+  var c = $('#clear');
+  if (!c.classList.contains('arm')) { c.classList.add('arm'); c.textContent = 'Tryck igen för att rensa'; armTimer = setTimeout(disarm, 3500); return; }
+  disarm();
+  var tg = targets().filter(function (n) { return !bySchedule(S, n); });
+  if (!tg.length) { toast('Skärmen följer schemat – ändra under Skärmar i kontrollpanelen', true); return; }
+  tg.forEach(function (n) { S.screens[n].playlist = []; }); update();
+  busy = busy.then(function () {
+    return fetchState().then(function (fresh) { tg.forEach(function (n) { fresh.screens[n].playlist = []; }); S = fresh; return save(fresh); });
+  }).then(function () { update(); toast('Rensat: ' + tg.map(screenName).join(' och ')); })
+    .catch(function (e) { if (e.message !== 'login') toast('Kunde inte spara – försök igen', true); });
+});
+
+
+/* ---------- Blädderknappar (kompakt läge) ---------- */
+var mainEl = $('#main'), sc = $('#scroller');
+sc.addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  mainEl.scrollTop += (+b.dataset.s) * Math.max(60, mainEl.clientHeight * 0.75);
+});
+function scrollState() {
+  var b = sc.querySelectorAll('button');
+  b[0].classList.toggle('dim', mainEl.scrollTop <= 2);
+  b[1].classList.toggle('dim', mainEl.scrollTop + mainEl.clientHeight >= mainEl.scrollHeight - 2);
+}
+mainEl.addEventListener('scroll', scrollState);
+window.addEventListener('resize', scrollState);
+
+
+/* ---------- Svart skärm: tryck på knappen för att släcka bilden, tryck var som helst för att få tillbaka ---------- */
+$('#blackBtn').addEventListener('click', function () { disarm(); $('#black').hidden = false; });
+$('#black').addEventListener('click', function () { $('#black').hidden = true; });
+
+/* ---------- Klocka (uppdateras var 10:e sekund) ---------- */
+function tick() { var d = new Date(); $('#clock').textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+tick(); setInterval(tick, 10000);
+
+/* ---------- Pinkod ---------- */
+var pin = '', pad = $('#pad');
+pad.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<button data-d="' + n + '">' + n + '</button>'; }).join('') +
+  '<button data-d="bs">⌫</button><button data-d="0">0</button><button class="ok" data-d="ok">OK</button>';
+function drawDots() { var h = ''; for (var i = 0; i < pin.length; i++) h += '<i></i>'; $('#dots').innerHTML = h; }
+function msg(t, err) { var m = $('#loginMsg'); m.textContent = t; m.className = err ? 'err' : ''; }
+function showLogin() { pin = ''; drawDots(); msg('Ange pinkod'); $('#login').hidden = false; }
+pad.addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  var d = b.dataset.d;
+  if (d === 'bs') pin = pin.slice(0, -1);
+  else if (d === 'ok') {
+    if (pin.length < 4) { msg('Minst 4 siffror', true); return; }
+    fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: pin }) }).then(function (r) {
+      if (r.ok) { $('#login').hidden = true; start(); return; }
+      return r.json().then(function (j) { pin = ''; drawDots(); msg(j.error || 'Fel pinkod', true); });
+    });
+    return;
+  } else if (pin.length < 12) pin += d;
+  drawDots(); msg('Ange pinkod');
+});
+
+/* ---------- Start & live-synk ---------- */
+var started = false;
+function start() {
+  return fetchState().then(function () {
+    render();
+    if (started) return; started = true;
+    var es = new EventSource('/events');
+    es.onmessage = function (e) { if (+e.data !== myRev) fetchState().then(render).catch(function () {}); };
+    setInterval(function () { var r0 = myRev; fetchState().then(function () { if (myRev !== r0) render(); }).catch(function () {}); }, 10000);
+  });
+}
+fetch('/api/auth').then(function (r) { return r.json(); }).then(function (a) {
+  if (a.setup) { showLogin(); msg('Ingen pinkod är satt än. Välj en i kontrollpanelen på en dator först.', true); pad.hidden = true; return; }
+  if (!a.authed) { showLogin(); return; }
+  return start();
+}).catch(function () { toast('Ingen kontakt med servern', true); });
+</script>
+</body>
+</html>

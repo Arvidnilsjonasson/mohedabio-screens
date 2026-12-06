@@ -13,6 +13,7 @@
   * { box-sizing:border-box; margin:0; padding:0; }
   html, body { width:100%; height:100%; background:#000; overflow:hidden; cursor:none; }
   body { font-family:'Inter',system-ui,sans-serif; color:var(--cream); }
+  #blackout { position:fixed; inset:0; background:#000; z-index:99; display:none; }
   #stage { position:fixed; top:50%; left:50%; overflow:hidden; background:var(--ink); }
   .slide { position:absolute; inset:0; opacity:0; transition:opacity 1.2s ease; pointer-events:none; overflow:hidden; display:flex; flex-direction:column; align-items:center; padding-top:calc(var(--u)*24);
     background:radial-gradient(110% 70% at 50% 0%, #2a1a17 0%, #14100e 55%, #0a0807 100%); }
@@ -68,6 +69,7 @@
 </style>
 </head>
 <body>
+<div id="blackout"></div>
 <div id="stage">
   <div id="deck"></div>
   <div id="top"><div class="side"><div id="date"></div></div><img class="logo" src="/logo.png" alt=""><div class="side"><div id="clock"></div></div></div>
@@ -134,12 +136,38 @@ function show(i) {
   slides.forEach((s, n) => s.classList.toggle('active', n === i));
 }
 
+// Schema: gäller datumintervall och (valfritt) klockslag
+function schedMatch(e, n, now) {
+  const d = now.toLocaleDateString('sv-SE'); if ((e.start && d < e.start) || (e.end && d > e.end)) return false;
+  if (e.tFrom && e.tTo) {
+    const hm = (v) => { const [h, m] = v.split(':').map(Number); return h * 60 + (m || 0); };
+    const m = now.getHours() * 60 + now.getMinutes(), a = hm(e.tFrom), b = hm(e.tTo);
+    if (a <= b ? !(m >= a && m < b) : !(m >= a || m < b)) return false;
+  }
+  return true;
+}
+function updBlack() {
+  const b = state?.settings?.blackout || {}, a = b.auto || {};
+  let black = !!(b.manual && b.manual[num]);
+  if (!black && a.enabled && a.off && a.on) {
+    const hm = (v) => { const [h, m] = v.split(':').map(Number); return h * 60 + (m || 0); };
+    const d = new Date(), n = d.getHours() * 60 + d.getMinutes(), off = hm(a.off), on = hm(a.on);
+    black = off > on ? (n >= off || n < on) : (n >= off && n < on);
+  }
+  document.getElementById('blackout').style.display = black ? 'block' : 'none';
+}
 function apply() {
+  updBlack();
   const sc = state.screens?.[num];
   if (!sc) { deck.innerHTML = `<div class="slide idle active"><div class="welcome display">Okänd skärm</div></div>`; return; }
-  const entries = (sc.playlist || []).map((p) => p.kind === 'item'
-    ? { k: 'item', d: state.items.find((x) => x.id === p.id) }
-    : { k: 'list', d: state.pricelists.find((x) => x.id === p.id) }).filter((e) => e.d);
+  const find = (k, id) => (k === 'item' ? state.items : state.pricelists).find((x) => x.id === id);
+  let entries;
+  if (sc.mode === 'schedule') {
+    const now = new Date();
+    entries = (state.schedule || []).filter((e) => schedMatch(e, num, now))
+      .sort((a, b) => (a.start || '').localeCompare(b.start || '') || (a.tFrom || '').localeCompare(b.tFrom || ''))
+      .map((e) => ({ k: e.kind, d: find(e.kind, e.ref) })).filter((e) => e.d);
+  } else entries = (sc.playlist || []).map((p) => ({ k: p.kind, d: find(p.kind, p.id) })).filter((e) => e.d);
   const s = JSON.stringify([entries, sc.rotation, sc.interval, state.settings]);
   if (s === sig) return;
   sig = s;
@@ -167,6 +195,7 @@ addEventListener('resize', () => { const sc = state?.screens?.[num]; if (sc) { l
 
 // Lokalklocka (datorns tid)
 function tick() {
+  if (state) updBlack();
   const d = new Date();
   document.getElementById('clock').textContent = d.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
   const wd = d.toLocaleDateString('sv-SE', { weekday: 'long' });
@@ -177,9 +206,9 @@ tick(); setInterval(tick, 1000);
 
 // Live-uppdatering + reservlösning med omladdning varje minut
 load();
-const es = new EventSource('/events');
-es.onmessage = () => load();
-setInterval(load, 60000);
+// Förhandsvisningen i kontrollpanelen använder bara omhämtning (annars fylls webbläsarens anslutningar och kontrollpanelen kan inte spara)
+if (PREVIEW) setInterval(load, 2000);
+else { const es = new EventSource('/events'); es.onmessage = () => load(); setInterval(load, 5000); } // 5 s = reservlösning om live-anslutningen hänger sig
 </script>
 </body>
 </html>

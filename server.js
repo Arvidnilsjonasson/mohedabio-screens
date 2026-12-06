@@ -4,13 +4,16 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
+const { execFile } = require('child_process');
 
 const PORT = process.env.PORT || 3000;
 const DATA = path.join(__dirname, 'data');
 const UPLOADS = path.join(DATA, 'uploads');
 const DB_FILE = path.join(DATA, 'db.json');
 const PUBLIC = path.join(__dirname, 'public');
+const THUMBS = path.join(DATA, 'thumbs');
 fs.mkdirSync(UPLOADS, { recursive: true });
+fs.mkdirSync(THUMBS, { recursive: true });
 
 const defaultScreen = (n) => ({ name: `Skärm ${n}`, rotation: 0, interval: 12, playlist: [] });
 function defaults() {
@@ -19,6 +22,7 @@ function defaults() {
     settings: { cinema: 'Moheda Bio' },
     items: [],
     pricelists: [],
+    schedule: [],
     screens: { 1: defaultScreen(1), 2: defaultScreen(2) },
   };
 }
@@ -42,6 +46,7 @@ function persist() {
 function cleanupUploads() {
   const used = new Set(db.items.map((i) => i.poster).filter(Boolean));
   for (const f of fs.readdirSync(UPLOADS)) if (!used.has(f)) fs.unlink(path.join(UPLOADS, f), () => {});
+  for (const f of fs.readdirSync(THUMBS)) if (!used.has(f.replace(/\.jpg$/, '')) && !used.has(f)) fs.unlink(path.join(THUMBS, f), () => {});
 }
 
 
@@ -60,6 +65,22 @@ function newSession(res) {
   res.setHeader('Set-Cookie', `sid=${t}; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000`);
 }
 const fails = new Map(); // ip -> {n, until}
+
+
+// Små miniatyrer till pekskärmen (Raspberry Pi orkar inte stora bilder). Skapas med macOS 'sips';
+// finns inte sips används originalbilden.
+const thumbJobs = new Map();
+function makeThumb(name) {
+  const dst = path.join(THUMBS, name + '.jpg');
+  if (fs.existsSync(dst)) return Promise.resolve(dst);
+  if (thumbJobs.has(name)) return thumbJobs.get(name);
+  const job = new Promise((resolve) => {
+    execFile('sips', ['-Z', '420', '-s', 'format', 'jpeg', '-s', 'formatOptions', '72', path.join(UPLOADS, name), '--out', dst],
+      (err) => { thumbJobs.delete(name); resolve(err || !fs.existsSync(dst) ? null : dst); });
+  });
+  thumbJobs.set(name, job);
+  return job;
+}
 
 // --- live-uppdatering till skärmarna (Server-Sent Events) ---
 const clients = new Set();
@@ -167,11 +188,19 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (p.startsWith('/thumbs/')) {
+      const name = path.basename(p);
+      if (!fs.existsSync(path.join(UPLOADS, name))) { res.writeHead(404); return res.end('Hittades inte'); }
+      const t = await makeThumb(name);
+      return sendFile(res, t || path.join(UPLOADS, name), true);
+    }
+
     if (p.startsWith('/uploads/')) {
       const f = path.join(UPLOADS, path.basename(p));
       return sendFile(res, f, true);
     }
 
+    if (p === '/touch' || p === '/pi') return sendFile(res, path.join(PUBLIC, 'touch.html'));
     if (/^\/skarm\/\d+\/?$/.test(p)) return sendFile(res, path.join(PUBLIC, 'screen.html'));
     if (p === '/' || p === '/admin') return sendFile(res, path.join(PUBLIC, 'admin.html'));
 
@@ -189,5 +218,6 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log('\n  Moheda Bio – Skärmstyrning är igång\n');
   console.log(`  Kontrollpanel:  http://${host}:${PORT}/`);
   console.log(`  Skärm 1:        http://${host}:${PORT}/skarm/1`);
-  console.log(`  Skärm 2:        http://${host}:${PORT}/skarm/2\n`);
+  console.log(`  Skärm 2:        http://${host}:${PORT}/skarm/2`);
+  console.log(`  Pekskärm (Pi):  http://${host}:${PORT}/touch\n`);
 });
